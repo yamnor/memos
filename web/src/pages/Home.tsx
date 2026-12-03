@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useSiteNavigation } from "@/components/AppSidebar/useSiteNavigation";
 import { MemoEditor } from "@/components/MemoEditor";
 import { deriveDefaultCreateTimeFromFilters } from "@/components/MemoEditor/edit/utils/deriveDefaultCreateTime";
 import MemoView from "@/components/MemoView";
@@ -17,6 +18,7 @@ import { Memo } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
 
 const Home = () => {
+  const site = useSiteNavigation();
   const user = useCurrentUser();
   const suggestions = useMemoSuggestions();
   const t = useTranslate();
@@ -49,10 +51,13 @@ const Home = () => {
       <WelcomeGuideDialog open={welcomeGuide.open} onOpenChange={welcomeGuide.onOpenChange} />
       <NewMemoProvider>
         <PagedMemoList
-          renderer={(memo: Memo, { compact }) => (
+          groupByDay={Boolean(site)}
+          renderer={(memo: Memo, { compact, followedBySameDay }) => (
             <MemoView
               key={getMemoKey(memo)}
               memo={memo}
+              timeDisplay={site ? "clock" : "relative"}
+              className={followedBySameDay ? "timeline-same-day" : undefined}
               showCreator={!creatorUsername}
               showVisibility
               showPinned={honorPinned}

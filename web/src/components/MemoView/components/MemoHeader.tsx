@@ -1,4 +1,5 @@
 import { Badge, Button, buttonClasses, Popover, Tooltip } from "@usememos/ui";
+import dayjs from "dayjs";
 import { SmilePlusIcon } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import RelativeTime from "@/components/RelativeTime";
@@ -34,6 +35,10 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
 
   const timeValue = isArchived ? (
     memoDisplayTime?.toLocaleString(i18n.language)
+  ) : timeDisplay === "clock" && memoDisplayTime ? (
+    <time className="timeline-clock tabular-nums" dateTime={memoDisplayTime.toISOString()}>
+      {dayjs(memoDisplayTime).format("HH:mm")}
+    </time>
   ) : timeDisplay === "time" ? (
     memoDisplayTime?.toLocaleTimeString(i18n.language, { hour: "numeric", minute: "2-digit" })
   ) : (

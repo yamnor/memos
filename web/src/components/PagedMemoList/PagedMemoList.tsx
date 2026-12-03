@@ -1,6 +1,7 @@
 import { Button, Skeleton } from "@usememos/ui";
+import dayjs from "dayjs";
 import { ArrowUpIcon } from "lucide-react";
-import { type ReactElement, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type ReactElement, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAppSidebar } from "@/contexts/AppSidebarContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { isSearchFilter, useMemoFilterContext } from "@/contexts/MemoFilterContext";
@@ -10,7 +11,8 @@ import { useView } from "@/contexts/ViewContext";
 import { useDelayedFlag } from "@/hooks/useDelayedFlag";
 import { useDevicePreferences } from "@/hooks/useDevicePreferences";
 import { useInfiniteMemos } from "@/hooks/useMemoQueries";
-import { hoistMemoToFront } from "@/hooks/useMemoSorting";
+import { getMemoSortTime, hoistMemoToFront } from "@/hooks/useMemoSorting";
+import { ISO_DATE_FORMAT } from "@/lib/calendar-utils";
 import { combineCELFilters } from "@/lib/cel-filter";
 import { DEFAULT_LIST_MEMOS_PAGE_SIZE, LOADING_INDICATOR_DELAY_MS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -49,7 +51,8 @@ const Loader = ({ count = 3 }: { count?: number }) => {
 };
 
 interface Props {
-  renderer: (memo: Memo, options: { compact: boolean }) => ReactElement;
+  renderer: (memo: Memo, options: { compact: boolean; followedBySameDay?: boolean }) => ReactElement;
+  groupByDay?: boolean;
   listSort?: (list: Memo[]) => Memo[];
   state?: State;
   orderBy?: string;
@@ -135,7 +138,7 @@ const PagedMemoList = (props: Props) => {
   const { isUserSettingsInitialized } = useAuth();
   const { filters, memoView, removeFilter, setFilters, setMemoView } = useMemoFilterContext();
   const { setQuickFindOpen } = useAppSidebar();
-  const { maxColumns, fullWidth } = useView();
+  const { maxColumns, fullWidth, timeBasis } = useView();
   const { compactMode, includeComments } = useDevicePreferences();
   // A memo's comment preview collapses to one row while the list holds the comments themselves.
   const estimateHeight = useCallback(
@@ -299,6 +302,31 @@ const PagedMemoList = (props: Props) => {
     </>
   );
 
+  const days = useMemo(
+    () =>
+      props.groupByDay
+        ? displayMemoList.map((memo) => {
+            const date = getMemoSortTime(memo, timeBasis);
+            return date ? dayjs(date).format(ISO_DATE_FORMAT) : undefined;
+          })
+        : [],
+    [displayMemoList, props.groupByDay, timeBasis],
+  );
+  const renderMemo = (memo: Memo, index: number) => {
+    const day = days[index];
+    if (!day) return props.renderer(memo, { compact: effectiveCompact });
+    return (
+      <Fragment key={getMemoKey(memo)}>
+        {day !== days[index - 1] && (
+          <h2 className="timeline-day mu-caption mt-3 mb-2 flex items-center gap-3 text-mu-text-secondary after:h-px after:flex-1 after:bg-mu-line">
+            <time dateTime={day}>{day}</time>
+          </h2>
+        )}
+        {props.renderer(memo, { compact: effectiveCompact, followedBySameDay: day === days[index + 1] })}
+      </Fragment>
+    );
+  };
+
   const children = (
     <MentionResolutionProvider contents={contents} userNames={userNames}>
       <div ref={layoutMeasureRef} className="w-full">
@@ -309,7 +337,7 @@ const PagedMemoList = (props: Props) => {
                 <ColumnGrid
                   items={displayMemoList}
                   getKey={getMemoKey}
-                  renderItem={(memo) => props.renderer(memo, { compact: effectiveCompact })}
+                  renderItem={renderMemo}
                   estimateHeight={estimateHeight}
                   header={headerContent}
                   leading={gridLeading}
@@ -327,7 +355,7 @@ const PagedMemoList = (props: Props) => {
               <MemoFilters className="mb-2" />
               {initialLoader}
               {initialError}
-              {displayMemoList.map((memo) => props.renderer(memo, { compact: effectiveCompact }))}
+              {displayMemoList.map(renderMemo)}
               {emptyPlaceholder}
               {!isDisplayPending && footer}
             </>

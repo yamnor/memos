@@ -7,7 +7,7 @@ interface ColumnGridProps<T> {
   items: T[];
   /** Stable identity for each item; also used as the React key. */
   getKey: (item: T) => string;
-  renderItem: (item: T) => ReactNode;
+  renderItem: (item: T, index: number) => ReactNode;
   /** Estimated rendered height in px, used only to choose a column deterministically. */
   estimateHeight?: (item: T, context: { columnWidth: number }) => number;
   /** Optional node packed as the very first tile (e.g. the note composer). */
@@ -304,7 +304,7 @@ function ColumnGrid<T>({
           {leading}
         </div>
       )}
-      {items.map((item) => {
+      {items.map((item, index) => {
         const key = getKey(item);
         const isUntrapped = untrappedKeys.has(key);
         return (
@@ -317,7 +317,7 @@ function ColumnGrid<T>({
             )}
             style={isUntrapped ? undefined : { willChange: "transform" }}
           >
-            {renderItem(item)}
+            {renderItem(item, index)}
           </div>
         );
       })}

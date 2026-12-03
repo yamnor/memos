@@ -97,23 +97,16 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
           </span>
         )}
 
-        {showVisibility && memo.visibility !== Visibility.PRIVATE && (
+        {showVisibility && visibilityOption && memo.visibility !== Visibility.PUBLIC && (
           // The audience is information, not an action: a hover card that a click or tap also opens.
           <Popover.Root>
-            <Popover.Trigger
-              openOnHover
-              delay={300}
-              aria-label={visibilityOption && t(visibilityOption.labelKey)}
-              className={MEMO_HEADER_ACTION_CLASSES}
-            >
+            <Popover.Trigger openOnHover delay={300} aria-label={t(visibilityOption.labelKey)} className={MEMO_HEADER_ACTION_CLASSES}>
               <VisibilityIcon visibility={memo.visibility} className="text-current" />
             </Popover.Trigger>
-            {visibilityOption && (
-              <Popover.Popup align="end" variant="list" className="w-56">
-                <Popover.Title>{t(visibilityOption.labelKey)}</Popover.Title>
-                <Popover.Description>{t(visibilityOption.descriptionKey)}</Popover.Description>
-              </Popover.Popup>
-            )}
+            <Popover.Popup align="end" variant="list" className="w-56">
+              <Popover.Title>{t(visibilityOption.labelKey)}</Popover.Title>
+              <Popover.Description>{t(visibilityOption.descriptionKey)}</Popover.Description>
+            </Popover.Popup>
           </Popover.Root>
         )}
 

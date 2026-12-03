@@ -5,6 +5,7 @@ import SpaceSwitcher from "@/components/AppSidebar/SpaceSwitcher";
 import { getCollectionCreator, ROUTES, resolveCollectionRoute } from "@/router/routes";
 
 const state = vi.hoisted(() => ({
+  instanceUrl: "",
   currentUser: { name: "users/steven", username: "steven", displayName: "Steven", avatarUrl: "" } as
     | { name: string; username: string; displayName: string; avatarUrl: string }
     | undefined,
@@ -18,7 +19,7 @@ const state = vi.hoisted(() => ({
   setMobileOpen: vi.fn(),
 }));
 
-vi.mock("@/contexts/InstanceContext", () => ({ useInstance: () => ({ generalSetting: {} }) }));
+vi.mock("@/contexts/InstanceContext", () => ({ useInstance: () => ({ profile: { instanceUrl: state.instanceUrl }, generalSetting: {} }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({
   default: () => state.currentUser,
 }));
@@ -80,6 +81,7 @@ const openSwitcher = () => fireEvent.click(screen.getByRole("button", { name: /s
 
 describe("SpaceSwitcher", () => {
   beforeEach(() => {
+    state.instanceUrl = "";
     state.currentUser = { name: "users/steven", username: "steven", displayName: "Steven", avatarUrl: "" };
     state.spaces = [
       { name: "spaces/product", title: "Product", description: "" },
@@ -89,6 +91,20 @@ describe("SpaceSwitcher", () => {
     state.selectedSpaceName = undefined;
     state.selectSpace.mockClear();
     state.setMobileOpen.mockClear();
+  });
+
+  it.each([
+    ["https://blog.yamlab.jp", "yamlab.jp", "blog"],
+    ["https://notes.nory.jp", "nory.jp", "notes"],
+  ])("renders the parent link separately from the switcher for %s", (url, parent, section) => {
+    state.instanceUrl = url;
+    state.currentUser = undefined;
+    renderAt("/explore");
+    expect(screen.getByRole("link", { name: parent })).toHaveAttribute("href", `https://${parent}/`);
+    const trigger = screen.getByRole("button", { name: `space.switch: ${section}` });
+    expect(trigger).toHaveTextContent(section);
+    fireEvent.click(trigger);
+    expect(screen.getByRole("navigation", { name: "space.switch" })).toBeInTheDocument();
   });
 
   it("names Home in the title and lists Home, Explore and every Space as one list of places", () => {

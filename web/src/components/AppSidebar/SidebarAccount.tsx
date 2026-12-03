@@ -14,6 +14,8 @@ import { useTranslate } from "@/utils/i18n";
 import { SIDEBAR_ROW_BOX_CLASSES, SIDEBAR_ROW_SLOT_BUTTON_CLASSES, SIDEBAR_ROW_SLOT_CLASSES, sidebarRowStateClasses } from "./SidebarRow";
 import { measureSidebarPanelWidth, SIDEBAR_RAIL_CLASSES } from "./sidebar-layout";
 
+import { useSiteNavigation } from "./useSiteNavigation";
+
 const FOCUS_CLASSES = "border border-transparent mu-focus focus-visible:border-mu-focus";
 
 /**
@@ -57,6 +59,7 @@ const SidebarAccount = () => {
   const [menuWidth, setMenuWidth] = useState<number>();
   const rowRef = useRef<HTMLDivElement>(null);
   const statusId = useId();
+  const guestMenuOnly = Boolean(useSiteNavigation()) && !currentUser;
   const accountLabel = currentUser?.displayName || currentUser?.username || t("common.profile");
   // The dot on the avatar says the live connection is down; the row's control carries the words.
   const statusText = currentUser && sseStatus !== "connected" ? t(`live-update.${sseStatus}` as Parameters<typeof t>[0]) : undefined;
@@ -91,45 +94,49 @@ const SidebarAccount = () => {
           className={cn(
             SIDEBAR_ROW_BOX_CLASSES,
             "relative border border-transparent pe-[3px] has-[[data-row-control]:hover]:bg-transparent",
-            sidebarRowStateClasses(open && currentUser ? "current" : "idle"),
+            guestMenuOnly ? "justify-end" : sidebarRowStateClasses(open && currentUser ? "current" : "idle"),
           )}
         >
-          {currentUser ? (
-            <Popover.Trigger
-              aria-label={`${t("setting.sso.account")}: ${accountLabel}`}
-              aria-describedby={statusText ? statusId : undefined}
-              title={statusText}
-              className={SURFACE_CLASSES}
-            />
-          ) : (
-            <Link
-              to={ROUTES.AUTH}
-              aria-label={t("common.sign-in-to-memos")}
-              className={SURFACE_CLASSES}
-              onClick={() => setMobileOpen(false)}
-            />
-          )}
-          <span className={cn(SIDEBAR_ROW_SLOT_CLASSES, "pointer-events-none relative")} aria-hidden="true">
-            {/* 2px inside its slot, like the title's avatar: a solid circle reads larger than a 16px glyph. */}
-            <UserAvatar avatarUrl={currentUser?.avatarUrl} name={currentUser ? accountLabel : undefined} className="size-[18px]" />
-            {statusText && (
-              <span
-                className={cn(
-                  "absolute -bottom-0.5 -end-0.5 size-2.5 rounded-full border-2 border-mu-canvas",
-                  sseStatus === "connecting" ? "animate-pulse bg-mu-text-secondary motion-reduce:animate-none" : "bg-mu-danger-key",
+          {!guestMenuOnly && (
+            <>
+              {currentUser ? (
+                <Popover.Trigger
+                  aria-label={`${t("setting.sso.account")}: ${accountLabel}`}
+                  aria-describedby={statusText ? statusId : undefined}
+                  title={statusText}
+                  className={SURFACE_CLASSES}
+                />
+              ) : (
+                <Link
+                  to={ROUTES.AUTH}
+                  aria-label={t("common.sign-in-to-memos")}
+                  className={SURFACE_CLASSES}
+                  onClick={() => setMobileOpen(false)}
+                />
+              )}
+              <span className={cn(SIDEBAR_ROW_SLOT_CLASSES, "pointer-events-none relative")} aria-hidden="true">
+                {/* 2px inside its slot, like the title's avatar: a solid circle reads larger than a 16px glyph. */}
+                <UserAvatar avatarUrl={currentUser?.avatarUrl} name={currentUser ? accountLabel : undefined} className="size-[18px]" />
+                {statusText && (
+                  <span
+                    className={cn(
+                      "absolute -bottom-0.5 -end-0.5 size-2.5 rounded-full border-2 border-mu-canvas",
+                      sseStatus === "connecting" ? "animate-pulse bg-mu-text-secondary motion-reduce:animate-none" : "bg-mu-danger-key",
+                    )}
+                  />
                 )}
-              />
-            )}
-          </span>
-          {statusText && (
-            <span id={statusId} className="mu-visually-hidden">
-              {statusText}
-            </span>
+              </span>
+              {statusText && (
+                <span id={statusId} className="mu-visually-hidden">
+                  {statusText}
+                </span>
+              )}
+              {/* The control under the row already carries these words as its name. */}
+              <span data-sidebar-label aria-hidden="true" className="min-w-0 flex-1 truncate text-start">
+                {currentUser ? accountLabel : t("common.sign-in-to-memos")}
+              </span>
+            </>
           )}
-          {/* The control under the row already carries these words as its name. */}
-          <span data-sidebar-label aria-hidden="true" className="min-w-0 flex-1 truncate text-start">
-            {currentUser ? accountLabel : t("common.sign-in-to-memos")}
-          </span>
           {currentUser && unread.count > 0 && (
             <Link
               to={ROUTES.INBOX}
@@ -165,6 +172,7 @@ const SidebarAccount = () => {
                       SIDEBAR_ROW_SLOT_BUTTON_CLASSES,
                       "data-popup-open:bg-mu-hover after:-start-2 after:-end-[17px]",
                       ROW_CONTROL_HIT_CLASSES,
+                      guestMenuOnly && "size-8 after:bottom-0",
                     )}
                   >
                     <EllipsisIcon aria-hidden="true" className={MORE_GLYPH_CLASSES} />
@@ -186,7 +194,7 @@ const SidebarAccount = () => {
           className="mu-compact w-[min(15rem,calc(100vw-1rem))] max-h-[calc(100dvh-5rem)] overflow-y-auto"
           style={menuWidth ? { width: `${menuWidth}px` } : undefined}
         >
-          <UserMenu onClose={() => setOpen(false)} />
+          <UserMenu guestSignIn={guestMenuOnly} onClose={() => setOpen(false)} />
         </Popover.Popup>
       </Popover.Root>
     </footer>

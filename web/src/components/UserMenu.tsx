@@ -9,6 +9,7 @@ import {
   type LucideIcon,
   PaletteIcon,
   SettingsIcon,
+  UserRoundIcon,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Link, matchPath, useLocation } from "react-router-dom";
@@ -154,7 +155,7 @@ const NavRow = ({
  * The account menu behind the sidebar's footer row: the user's own pages, then preferences, then
  * About and Sign out. Guests get the preferences and About; they sign in from the footer row itself.
  */
-const UserMenu = ({ onClose }: { onClose: () => void }) => {
+const UserMenu = ({ onClose, guestSignIn = false }: { onClose: () => void; guestSignIn?: boolean }) => {
   const t = useTranslate();
   const location = useLocation();
   const { setMobileOpen } = useAppSidebar();
@@ -215,6 +216,11 @@ const UserMenu = ({ onClose }: { onClose: () => void }) => {
         <NavRow to={Routes.ABOUT} current={isAt(Routes.ABOUT)} icon={InfoIcon} onNavigate={closePanel}>
           {t("common.about")}
         </NavRow>
+        {guestSignIn && !currentUser && (
+          <NavRow to={Routes.AUTH} icon={UserRoundIcon} onNavigate={closePanel}>
+            {t("common.sign-in-to-memos")}
+          </NavRow>
+        )}
         {currentUser && (
           // Leaving is secondary to the pages above it, so it reads quieter.
           <button type="button" className={cn(SCOPE_PANEL_ROW_CLASSES, "text-mu-text-secondary")} onClick={() => void handleSignOut()}>

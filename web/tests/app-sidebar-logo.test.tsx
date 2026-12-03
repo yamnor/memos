@@ -85,7 +85,7 @@ vi.mock("@/contexts/GlobalMemoEditorContext", () => ({
 }));
 
 vi.mock("@/contexts/InstanceContext", () => ({
-  useInstance: () => ({ isInitialized: true }),
+  useInstance: () => ({ profile: { instanceUrl: "" }, isInitialized: true }),
 }));
 
 vi.mock("@/contexts/MemoFilterContext", async (importOriginal) => ({

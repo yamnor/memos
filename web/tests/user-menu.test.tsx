@@ -39,10 +39,10 @@ vi.mock("@/utils/theme", async (importOriginal) => ({
   loadTheme: vi.fn((await importOriginal<typeof import("@/utils/theme")>()).loadTheme),
 }));
 
-const renderMenu = (path = "/") =>
+const renderMenu = (path = "/", guestSignIn = false) =>
   render(
     <MemoryRouter initialEntries={[path]}>
-      <UserMenu onClose={mocks.onClose} />
+      <UserMenu onClose={mocks.onClose} guestSignIn={guestSignIn} />
     </MemoryRouter>,
   );
 
@@ -129,6 +129,16 @@ describe("User menu panel", () => {
     expect(inbox).toHaveClass("mu-menu-item");
     expect(inbox).toHaveTextContent("2");
     expect(inbox).toHaveAttribute("href", "/inbox");
+  });
+
+  it("places sign-in inside the branded guest menu and closes the mobile drawer on navigation", () => {
+    mocks.currentUser = undefined;
+    renderMenu("/explore", true);
+    const link = screen.getByRole("link", { name: "common.sign-in-to-memos" });
+    expect(link).toHaveAttribute("href", "/auth");
+    fireEvent.click(link);
+    expect(mocks.onClose).toHaveBeenCalledOnce();
+    expect(mocks.setMobileOpen).toHaveBeenCalledWith(false);
   });
 
   it("offers guests preferences and About without account pages or a second sign-in", () => {

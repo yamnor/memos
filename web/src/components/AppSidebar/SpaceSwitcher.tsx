@@ -24,6 +24,8 @@ import {
   sidebarSurfaceVariants,
 } from "./sidebar-layout";
 
+import { useSiteNavigation } from "./useSiteNavigation";
+
 /** One place in the title's list: a link on the panel's row look, filled when it is where you are. */
 const PlaceRow = ({
   to,
@@ -46,7 +48,7 @@ const PlaceRow = ({
 }) => (
   <Link to={to} title={title} aria-current={current ? "page" : undefined} className={SCOPE_PANEL_ROW_CLASSES} onClick={onNavigate}>
     {mark}
-    <span className="min-w-0 flex-1 truncate">{label}</span>
+    <span className="min-w-0 flex-1 wrap-anywhere">{label}</span>
     {detail && <span className="shrink-0 text-mu-text-secondary">{detail}</span>}
   </Link>
 );
@@ -95,6 +97,7 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
   const t = useTranslate();
   const location = useLocation();
   const currentUser = useCurrentUser();
+  const site = useSiteNavigation();
   const { spaces, duplicateSpaceTitles, selectedSpace, selectedSpaceName, creatorUsername, isLoadingSpaces, isSpacesError, selectSpace } =
     useSpaceContext();
   const { data: otherCreator } = useUser(`users/${creatorUsername ?? ""}`, {
@@ -118,7 +121,7 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
   // pages outside the collections.
   const placeLabel = atHome ? t("common.home") : currentUser && atExplore ? t("common.explore") : undefined;
   const showBrand = !placeLabel && !creatorUsername && !selectedSpaceName;
-  const triggerLabel = showBrand ? t("common.memos") : (placeLabel ?? contextLabel);
+  const triggerLabel = showBrand ? (site?.section ?? t("common.memos")) : (placeLabel ?? contextLabel);
   const close = () => setOpen(false);
   // A Space the user is viewing without being a member of still has its row.
   const spaceRows = [
@@ -143,7 +146,7 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
     if (width) setMenuWidth(width);
   };
 
-  return (
+  const switcher = (
     <>
       <Popover.Root open={open} onOpenChange={handleOpenChange}>
         <Popover.Trigger
@@ -157,7 +160,11 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
           )}
         >
           {showBrand ? (
-            <MemosLogo size={size} />
+            site ? (
+              <span className="font-semibold">{site.section}</span>
+            ) : (
+              <MemosLogo size={size} />
+            )
           ) : (
             <IdentityLabel
               // In the sidebar the mark is a row's 20px slot and the name follows 4px on, so the title
@@ -208,7 +215,7 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
           side="bottom"
           aria-label={t("space.switch")}
           className="mu-compact w-[min(15rem,calc(100vw-1rem))] max-h-[calc(100dvh-5rem)] overflow-y-auto"
-          style={menuWidth ? { width: `${menuWidth}px` } : undefined}
+          style={site ? { width: "min(17rem, calc(100vw - 1rem))" } : menuWidth ? { width: `${menuWidth}px` } : undefined}
         >
           <nav aria-label={t("space.switch")} className={SCOPE_PANEL_STACK_CLASSES} onKeyDown={handlePlacesKeyDown}>
             {/* Guests have one place, Explore, which is also their way back from a creator. */}
@@ -295,6 +302,21 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
       </Popover.Root>
       <CreateSpaceDialog open={createOpen} onOpenChange={setCreateOpen} onCreated={selectSpace} />
     </>
+  );
+  if (!site) return switcher;
+  return (
+    <div className="site-breadcrumb mu-label flex min-w-0 items-center gap-1 text-mu-text">
+      <a
+        className="mu-focus shrink-0 underline decoration-mu-accent underline-offset-4 hover:text-mu-accent focus-visible:outline"
+        href={`https://${site.parent}/`}
+      >
+        {site.parent}
+      </a>
+      <span aria-hidden="true" className="text-mu-text-secondary">
+        /
+      </span>
+      {switcher}
+    </div>
   );
 }
 

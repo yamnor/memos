@@ -20,20 +20,24 @@ export const useLocation = (initialLocation?: Location) => {
   const stateRef = useRef(state);
   stateRef.current = state;
 
-  const updatePosition = useCallback((position?: MapPoint) => {
-    setState((prev) => ({
-      ...prev,
-      position,
-      latInput: position ? String(position.lat) : "",
-      lngInput: position ? String(position.lng) : "",
-    }));
+  const updatePosition = useCallback((position?: MapPoint, onlyIfEmpty = false) => {
+    setState((prev) =>
+      onlyIfEmpty && prev.position
+        ? prev
+        : {
+            ...prev,
+            position,
+            latInput: position ? String(position.lat) : "",
+            lngInput: position ? String(position.lng) : "",
+          },
+    );
   }, []);
 
   // Stable — reads locationInitialized via ref to avoid recreating on every change.
   const handlePositionChange = useCallback(
-    (position: MapPoint) => {
+    (position: MapPoint, onlyIfEmpty = false) => {
       if (!locationInitializedRef.current) setLocationInitialized(true);
-      updatePosition(position);
+      updatePosition(position, onlyIfEmpty);
     },
     [updatePosition],
   );

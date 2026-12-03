@@ -80,7 +80,7 @@ const InsertMenu = (props: InsertMenuProps) => {
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           (position) => {
-            handleLocationPositionChange({ lat: position.coords.latitude, lng: position.coords.longitude });
+            handleLocationPositionChange({ lat: position.coords.latitude, lng: position.coords.longitude }, true);
           },
           (error) => {
             console.error("Geolocation error:", error);

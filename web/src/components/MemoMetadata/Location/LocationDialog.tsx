@@ -48,6 +48,16 @@ export const LocationDialog = ({
                   min="-90"
                   max="90"
                   value={latInput}
+                  onPaste={(event) => {
+                    const text = event.clipboardData.getData("text/plain").trim();
+                    if (!text.includes(",")) return;
+                    event.preventDefault();
+                    const pair = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*,\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))$/.exec(text);
+                    if (!pair) return;
+                    const lat = Number(pair[1]);
+                    const lng = Number(pair[2]);
+                    if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) onPositionChange({ lat, lng });
+                  }}
                   onChange={(e) => onUpdateCoordinate("lat", e.target.value)}
                 />
               </Field.Root>

@@ -367,9 +367,11 @@ type InstanceProfile struct {
 	Challenge *InstanceProfile_Challenge `protobuf:"bytes,8,opt,name=challenge,proto3" json:"challenge,omitempty"`
 	// The AI features that are ready to use, derived from the AI setting.
 	// Only set for signed-in callers.
-	AiFeatures    *InstanceProfile_AIFeatures `protobuf:"bytes,9,opt,name=ai_features,json=aiFeatures,proto3" json:"ai_features,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	AiFeatures *InstanceProfile_AIFeatures `protobuf:"bytes,9,opt,name=ai_features,json=aiFeatures,proto3" json:"ai_features,omitempty"`
+	// Whether at least two accounts have NORMAL state, including administrators.
+	HasMultipleActiveUsers bool `protobuf:"varint,10,opt,name=has_multiple_active_users,json=hasMultipleActiveUsers,proto3" json:"has_multiple_active_users,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *InstanceProfile) Reset() {
@@ -463,6 +465,13 @@ func (x *InstanceProfile) GetAiFeatures() *InstanceProfile_AIFeatures {
 		return x.AiFeatures
 	}
 	return nil
+}
+
+func (x *InstanceProfile) GetHasMultipleActiveUsers() bool {
+	if x != nil {
+		return x.HasMultipleActiveUsers
+	}
+	return false
 }
 
 // Request message for InstanceService.GetInstanceProfile.
@@ -2735,7 +2744,7 @@ var File_api_instance_service_proto protoreflect.FileDescriptor
 
 const file_api_instance_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1aapi/instance_service.proto\x12\tmemos.api\x1a\x16api/user_service.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/type/color.proto\"\xaf\x04\n" +
+	"\x1aapi/instance_service.proto\x12\tmemos.api\x1a\x16api/user_service.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/type/color.proto\"\xea\x04\n" +
 	"\x0fInstanceProfile\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12\x16\n" +
 	"\x06commit\x18\x02 \x01(\tR\x06commit\x12\x12\n" +
@@ -2748,7 +2757,9 @@ const file_api_instance_service_proto_rawDesc = "" +
 	"\x05admin\x18\a \x01(\v2\x0f.memos.api.UserR\x05admin\x12B\n" +
 	"\tchallenge\x18\b \x01(\v2$.memos.api.InstanceProfile.ChallengeR\tchallenge\x12F\n" +
 	"\vai_features\x18\t \x01(\v2%.memos.api.InstanceProfile.AIFeaturesR\n" +
-	"aiFeatures\x1aB\n" +
+	"aiFeatures\x129\n" +
+	"\x19has_multiple_active_users\x18\n" +
+	" \x01(\bR\x16hasMultipleActiveUsers\x1aB\n" +
 	"\tChallenge\x12\x1a\n" +
 	"\bprovider\x18\x01 \x01(\tR\bprovider\x12\x19\n" +
 	"\bsite_key\x18\x02 \x01(\tR\asiteKey\x1a[\n" +

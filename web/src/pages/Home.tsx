@@ -7,6 +7,7 @@ import PagedMemoList, { EmptyLine, getMemoKey } from "@/components/PagedMemoList
 import { useWelcomeGuide, WelcomeGuideDialog } from "@/components/WelcomeGuide";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGlobalMemoEditor } from "@/contexts/GlobalMemoEditorContext";
+import { useInstance } from "@/contexts/InstanceContext";
 import { useMemoFilterContext } from "@/contexts/MemoFilterContext";
 import { NewMemoProvider } from "@/contexts/NewMemoContext";
 import { useSpaceContext } from "@/contexts/SpaceContext";
@@ -18,6 +19,7 @@ import { Memo } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
 
 const Home = () => {
+  const { profile } = useInstance();
   const site = useSiteNavigation();
   const user = useCurrentUser();
   const suggestions = useMemoSuggestions();
@@ -58,7 +60,7 @@ const Home = () => {
               memo={memo}
               timeDisplay={site ? "clock" : "relative"}
               className={followedBySameDay ? "timeline-same-day" : undefined}
-              showCreator={!creatorUsername}
+              showCreator={!creatorUsername && (!site || profile.hasMultipleActiveUsers)}
               showVisibility
               showPinned={honorPinned}
               showSpace={!selectedSpaceName}

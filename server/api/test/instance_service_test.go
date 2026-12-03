@@ -103,6 +103,28 @@ func TestGetInstanceProfile(t *testing.T) {
 		require.Equal(t, hostUser.Username, resp.Admin.Username)
 	})
 
+	t.Run("public author visibility follows active accounts", func(t *testing.T) {
+		ts := NewTestService(t)
+		defer ts.Cleanup()
+		check := func(want bool) {
+			t.Helper()
+			profile, err := ts.Service.GetInstanceProfile(ctx, &apipb.GetInstanceProfileRequest{})
+			require.NoError(t, err)
+			require.Equal(t, want, profile.HasMultipleActiveUsers)
+			require.Nil(t, profile.Admin)
+		}
+		_, err := ts.CreateHostUser(ctx, "admin")
+		require.NoError(t, err)
+		check(false)
+		member, err := ts.CreateRegularUser(ctx, "member")
+		require.NoError(t, err)
+		check(true)
+		archived := store.Archived
+		_, err = ts.Store.UpdateUser(ctx, &store.UpdateUser{ID: member.ID, RowStatus: &archived})
+		require.NoError(t, err)
+		check(false)
+	})
+
 	t.Run("GetInstanceProfile with users but no admin", func(t *testing.T) {
 		// Create test service for this specific test
 		ts := NewTestService(t)

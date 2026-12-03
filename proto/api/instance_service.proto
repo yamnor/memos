@@ -120,6 +120,9 @@ message InstanceProfile {
   // Only set for signed-in callers.
   AIFeatures ai_features = 9;
 
+  // Whether at least two accounts have NORMAL state, including administrators.
+  bool has_multiple_active_users = 10;
+
   // Challenge describes a proof-of-humanity challenge widget.
   message Challenge {
     // The challenge provider, which selects the widget the web app renders.

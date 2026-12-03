@@ -59,20 +59,26 @@ func (s *APIService) GetInstanceProfile(ctx context.Context, _ *apipb.GetInstanc
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to list users: %v", err)
 	}
+	active, limitTwo := store.Normal, 2
+	activeUsers, err := s.Store.ListUsers(ctx, &store.FindUser{RowStatus: &active, Limit: &limitTwo})
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to check active users: %v", err)
+	}
 	accessSetting, err := s.Store.GetInstanceAccessSetting(ctx)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to get instance access setting: %v", err)
 	}
 
 	instanceProfile := &apipb.InstanceProfile{
-		Version:     s.Profile.Version,
-		Demo:        s.Profile.Demo,
-		InstanceUrl: s.Profile.InstanceURL,
-		Admin:       admin, // signed-in callers only; may be nil even on a populated instance
-		Commit:      s.Profile.Commit,
-		NeedsSetup:  len(users) == 0,
-		AccessMode:  instancesetting.AccessModeFromStore(accessSetting.AccessMode),
-		Challenge:   s.challengeProfile(),
+		Version:                s.Profile.Version,
+		Demo:                   s.Profile.Demo,
+		InstanceUrl:            s.Profile.InstanceURL,
+		Admin:                  admin, // signed-in callers only; may be nil even on a populated instance
+		Commit:                 s.Profile.Commit,
+		NeedsSetup:             len(users) == 0,
+		HasMultipleActiveUsers: len(activeUsers) >= 2,
+		AccessMode:             instancesetting.AccessModeFromStore(accessSetting.AccessMode),
+		Challenge:              s.challengeProfile(),
 	}
 	if currentUser != nil {
 		instanceProfile.AiFeatures, err = s.aiFeatures(ctx)

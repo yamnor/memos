@@ -4006,6 +4006,9 @@ components:
                     description: |-
                         The AI features that are ready to use, derived from the AI setting.
                          Only set for signed-in callers.
+                hasMultipleActiveUsers:
+                    type: boolean
+                    description: Whether at least two accounts have NORMAL state, including administrators.
             description: InstanceProfile is the basic information about the instance.
         InstanceProfile_AIFeatures:
             type: object

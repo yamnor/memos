@@ -9,6 +9,7 @@ import AppSidebar, {
   SidebarResizeHandle,
   useSidebarWidth,
 } from "@/components/AppSidebar";
+import { useSiteNavigation } from "@/components/AppSidebar/useSiteNavigation";
 import { AppSidebarProvider } from "@/contexts/AppSidebarContext";
 import { GlobalMemoEditorProvider } from "@/contexts/GlobalMemoEditorContext";
 import { useInstance } from "@/contexts/InstanceContext";
@@ -51,6 +52,7 @@ const RootLayoutContent = () => {
   const currentUser = useCurrentUser();
   const md = useMediaQuery("md");
   const { profile } = useInstance();
+  const site = useSiteNavigation();
   const { removeFilter } = useMemoFilterContext();
   const { pathname } = location;
   // The map fills the viewport and scrolls inside itself, so the document must not.
@@ -103,6 +105,7 @@ const RootLayoutContent = () => {
       )}
       <MobileAppSidebar />
       <main
+        data-memo-layout={site ? "flat" : undefined}
         className={cn("flex w-full min-w-0 flex-col items-center md:ps-(--app-sidebar-width)", fullBleed ? "h-full min-h-0" : "min-h-full")}
       >
         <MobileAppHeader />

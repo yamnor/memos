@@ -185,6 +185,7 @@ const MemoView = forwardRef<MemoViewHandle, MemoViewProps>((props, ref) => {
 
   const article = (
     <article
+      data-slot="memo-card"
       className={cn(
         MEMO_CARD_BASE_CLASSES,
         "group/memo",

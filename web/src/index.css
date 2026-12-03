@@ -124,3 +124,13 @@
     outline-offset: 1px;
   }
 }
+
+[data-memo-layout="flat"] [data-slot="memo-card"] {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+[data-memo-layout="flat"] [data-slot="memo-card"].timeline-same-day {
+  border-bottom: 1px solid var(--mu-line);
+}

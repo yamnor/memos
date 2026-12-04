@@ -134,3 +134,15 @@
 [data-memo-layout="flat"] [data-slot="memo-card"].timeline-same-day {
   border-bottom: 1px solid var(--mu-line);
 }
+
+[data-memo-layout="flat"] .mbe-root :is(a[href], .mbe-link, .mbe-tag[data-tag]) {
+  color: var(--mu-accent);
+  text-decoration: underline dotted currentColor;
+  text-underline-offset: 0.18em;
+}
+
+[data-memo-layout="flat"] .mbe-root .mbe-tag[data-tag] {
+  background: transparent;
+  border: 0;
+  padding-inline: 0;
+}

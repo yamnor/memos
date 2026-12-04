@@ -135,7 +135,7 @@
   border-bottom: 1px solid var(--mu-line);
 }
 
-[data-memo-layout="flat"] .mbe-root :is(a[href], .mbe-link, .mbe-tag[data-tag]) {
+[data-memo-layout="flat"] .mbe-root :is(a[href], .mbe-link, .mbe-src-link, .mbe-src-url, .mbe-tag[data-tag]) {
   color: var(--mu-accent);
   text-decoration: underline dotted currentColor;
   text-underline-offset: 0.18em;

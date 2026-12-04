@@ -43,7 +43,6 @@ html[data-memo-site] {
 [data-memo-site] [data-site-navigation] :is([data-current-timeline], a[aria-current="page"]) {
   color: var(--site-nav-ink);
   background-color: var(--site-selected-fill);
-  box-shadow: inset 0 -1px var(--site-marker);
 }
 
 [data-memo-site] [data-current-timeline] :is(a, button) {

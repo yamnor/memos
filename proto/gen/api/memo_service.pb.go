@@ -2421,11 +2421,11 @@ const file_api_memo_service_proto_rawDesc = "" +
 	"\tPROTECTED\x10\x02\x12\n" +
 	"\n" +
 	"\x06PUBLIC\x10\x03\x12\t\n" +
-	"\x05SPACE\x10\x042\x81\x12\n" +
+	"\x05SPACE\x10\x042\xe6\x11\n" +
 	"\vMemoService\x12]\n" +
 	"\tListMemos\x12\x1b.memos.api.ListMemosRequest\x1a\x1c.memos.api.ListMemosResponse\"\x15\xdaA\x00\x82\xd3\xe4\x93\x02\f\x12\n" +
-	"/api/memos\x12t\n" +
-	"\aGetMemo\x12\x19.memos.api.GetMemoRequest\x1a\x0f.memos.api.Memo\"=\xdaA\x04name\x82\xd3\xe4\x93\x020Z\x19\x12\x17/api/posts/{short_code}\x12\x13/api/{name=memos/*}\x12\\\n" +
+	"/api/memos\x12Y\n" +
+	"\aGetMemo\x12\x19.memos.api.GetMemoRequest\x1a\x0f.memos.api.Memo\"\"\xdaA\x04name\x82\xd3\xe4\x93\x02\x15\x12\x13/api/{name=memos/*}\x12\\\n" +
 	"\n" +
 	"CreateMemo\x12\x1c.memos.api.CreateMemoRequest\x1a\x0f.memos.api.Memo\"\x1f\xdaA\x04memo\x82\xd3\xe4\x93\x02\x12:\x04memo\"\n" +
 	"/api/memos\x12v\n" +

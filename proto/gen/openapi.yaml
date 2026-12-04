@@ -1403,39 +1403,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
-    /api/posts/{shortCode}:
-        get:
-            tags:
-                - MemoService
-            description: GetMemo gets a memo. Requires read access to the memo.
-            operationId: MemoService_GetMemo
-            parameters:
-                - name: shortCode
-                  in: path
-                  description: Alternative to name. Six-character browser permalink code.
-                  required: true
-                  schema:
-                    type: string
-                - name: name
-                  in: query
-                  description: |-
-                    The resource name of the memo when looking up by UID.
-                     Format: memos/{memo}
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/Memo'
-                default:
-                    description: Default error response
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/Status'
     /api/shares/{shareToken}/memo:
         get:
             tags:

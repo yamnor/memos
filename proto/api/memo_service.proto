@@ -27,10 +27,7 @@ service MemoService {
 
   // GetMemo gets a memo. Requires read access to the memo.
   rpc GetMemo(GetMemoRequest) returns (Memo) {
-    option (google.api.http) = {
-      get: "/api/{name=memos/*}"
-      additional_bindings {get: "/api/posts/{short_code}"}
-    };
+    option (google.api.http) = {get: "/api/{name=memos/*}"};
     option (google.api.method_signature) = "name";
   }
 

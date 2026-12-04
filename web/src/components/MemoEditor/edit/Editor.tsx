@@ -94,7 +94,16 @@ const Editor = forwardRef(function Editor(props: EditorProps, ref: React.Forward
       data-focus-mode={isFocusMode || undefined}
       data-source-mode={mode === "source" || undefined}
     >
-      <div className={cn("memo-editor-scroller w-full text-base leading-6", isFocusMode && "min-h-0 flex-1")}>
+      <div
+        onKeyDownCapture={(event) => {
+          // On alternate layouts the logical copy key can occupy the physical Italic key.
+          // Leave the browser default and the editor's subsequent copy event intact.
+          if (event.key.toLowerCase() === "c" && (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey) {
+            event.stopPropagation();
+          }
+        }}
+        className={cn("memo-editor-scroller w-full text-base leading-6", isFocusMode && "min-h-0 flex-1")}
+      >
         <MemoMarkdown
           editorRef={editorRef}
           value={value}

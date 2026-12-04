@@ -43,6 +43,19 @@ describe("Editor", () => {
     expect(ref.current?.getMarkdown()).toBe("# Title\n\n- a\n  1. b");
   });
 
+  it("leaves the logical copy shortcut to the browser when its physical key is KeyI", () => {
+    const ref = createRef<EditorController>();
+    const { container } = render(<Editor {...baseProps} ref={ref} value="copy me" />);
+    ref.current?.setSelection({ anchor: { block: 0, offset: 0 }, focus: { block: 0, offset: 4 } });
+    const root = container.querySelector<HTMLElement>(".memo-editor-root")!;
+    const onEditorKey = vi.fn();
+    root.addEventListener("keydown", onEditorKey);
+    const copy = new KeyboardEvent("keydown", { key: "c", code: "KeyI", metaKey: true, bubbles: true, cancelable: true });
+    expect(root.dispatchEvent(copy)).toBe(true);
+    expect(onEditorKey).not.toHaveBeenCalled();
+    expect(ref.current?.getMarkdown()).toBe("copy me");
+  });
+
   it("emits edits through onContentChange", async () => {
     const ref = createRef<EditorController>();
     const onContentChange = vi.fn();

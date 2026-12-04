@@ -35,7 +35,9 @@ export const CalendarCell = memo(({ day, maxCount, tooltipText, onClick }: Calen
       aria-disabled={!isInteractive}
       className={cn(CELL_CLASSES, "p-0 focus-visible:outline-none", isInteractive ? "cursor-pointer" : "cursor-default")}
     >
-      <span className={getChipClassName(day, maxCount, isInteractive)}>{day.label}</span>
+      <span data-selected-date={day.isSelected || undefined} className={getChipClassName(day, maxCount, isInteractive)}>
+        {day.label}
+      </span>
     </button>
   );
 

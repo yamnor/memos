@@ -19,8 +19,10 @@ const App = () => {
     if (!site) return;
     const root = document.documentElement;
     root.dataset.memoLayout = "flat";
+    root.dataset.memoSite = site.parent;
     return () => {
       delete root.dataset.memoLayout;
+      delete root.dataset.memoSite;
     };
   }, [site]);
 

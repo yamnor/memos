@@ -165,6 +165,7 @@ const SidebarAccount = () => {
               <Tooltip.Trigger
                 render={
                   <Popover.Trigger
+                    data-site-more
                     data-row-control
                     aria-label={t("common.more")}
                     // Out to the sidebar's corner: the ⋯ is the guest's only way to the preferences.

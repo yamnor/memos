@@ -173,7 +173,11 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
     <Menu.Root modal={false} open={open} onOpenChange={onOpenChange}>
       <Tooltip.Root>
         <Tooltip.Trigger
-          render={<Menu.Trigger render={<Button variant="ghost" size="sm" aria-label={t("common.more")} icon={<EllipsisIcon />} />} />}
+          render={
+            <Menu.Trigger
+              render={<Button data-site-more variant="ghost" size="sm" aria-label={t("common.more")} icon={<EllipsisIcon />} />}
+            />
+          }
         />
         <Tooltip.Popup>{t("common.more")}</Tooltip.Popup>
       </Tooltip.Root>

@@ -355,11 +355,13 @@ const GlobalNavigation = () => {
   return (
     <Tooltip.Provider>
       <nav
+        data-site-navigation
         className={cn("@container mu-s-md flex h-(--mu-row-height) items-center gap-1", SIDEBAR_RAIL_CLASSES)}
         aria-label={t("common.primary-navigation")}
       >
         <div
           ref={timelineRef}
+          data-current-timeline={timelineActive || undefined}
           className={cn("flex min-w-0 items-center rounded-mu-md", timelineActive && sidebarRowStateClasses("current"))}
         >
           <NavPill

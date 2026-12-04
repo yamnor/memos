@@ -13,7 +13,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/usememos/memos/core/access"
-	"github.com/usememos/memos/internal/identifier"
+
 	apipb "github.com/usememos/memos/proto/gen/api"
 	storepb "github.com/usememos/memos/proto/gen/store"
 	"github.com/usememos/memos/store"
@@ -52,7 +52,7 @@ func (s *APIService) convertMemoFromStoreWithCreators(ctx context.Context, memo 
 	}
 	memoMessage := &apipb.Memo{
 		Name:       name,
-		ShortCode:  identifier.MemoCode(memo.ID),
+		ShortCode:  memo.ShortCode,
 		State:      convertStateFromStore(memo.RowStatus),
 		Creator:    BuildUserName(creator.Username),
 		CreateTime: timestamppb.New(time.Unix(memo.CreatedTs, 0)),
@@ -85,8 +85,8 @@ func (s *APIService) convertMemoFromStoreWithCreators(ctx context.Context, memo 
 	if memo.ParentUID != nil {
 		parentName := buildMemoName(*memo.ParentUID)
 		memoMessage.Parent = &parentName
-		if memo.ParentID != nil {
-			memoMessage.ParentShortCode = identifier.MemoCode(*memo.ParentID)
+		if memo.ParentShortCode != nil {
+			memoMessage.ParentShortCode = *memo.ParentShortCode
 		}
 	}
 
@@ -285,10 +285,12 @@ func (s *APIService) batchConvertMemoRelations(ctx context.Context, memos []*sto
 	}
 
 	// Build ID→UID map from the memos we already have.
+	memoCodes := make(map[int32]string, len(memos))
 	memoIDToUID := make(map[int32]string, len(memos))
 	memoIDToSnippet := make(map[int32]string, len(memos))
 	for _, m := range memos {
 		memoIDToUID[m.ID] = m.UID
+		memoCodes[m.ID] = m.ShortCode
 		if includeSnippets {
 			snippet, err := s.getMemoContentSnippet(m.Content)
 			if err != nil {
@@ -312,6 +314,7 @@ func (s *APIService) batchConvertMemoRelations(ctx context.Context, memos []*sto
 		}
 		for _, m := range extraMemos {
 			memoIDToUID[m.ID] = m.UID
+			memoCodes[m.ID] = m.ShortCode
 			if includeSnippets {
 				snippet, err := s.getMemoContentSnippet(m.Content)
 				if err != nil {
@@ -335,12 +338,12 @@ func (s *APIService) batchConvertMemoRelations(ctx context.Context, memos []*sto
 			Memo: &apipb.MemoRelation_MemoRef{
 				Name:      fmt.Sprintf("%s%s", MemoNamePrefix, memoUID),
 				Snippet:   memoIDToSnippet[r.MemoID],
-				ShortCode: identifier.MemoCode(r.MemoID),
+				ShortCode: memoCodes[r.MemoID],
 			},
 			RelatedMemo: &apipb.MemoRelation_MemoRef{
 				Name:      fmt.Sprintf("%s%s", MemoNamePrefix, relatedUID),
 				Snippet:   memoIDToSnippet[r.RelatedMemoID],
-				ShortCode: identifier.MemoCode(r.RelatedMemoID),
+				ShortCode: memoCodes[r.RelatedMemoID],
 			},
 			Type: apipb.MemoRelation_REFERENCE,
 		}

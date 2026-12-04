@@ -77,7 +77,7 @@ func (s *APIService) CreateMemo(ctx context.Context, request *apipb.CreateMemoRe
 	memo := prepared.memo
 	if parentMemo != nil {
 		memo.ParentUID = &parentMemo.UID
-		memo.ParentID = &parentMemo.ID
+		memo.ParentShortCode = &parentMemo.ShortCode
 	}
 
 	attachments, err := s.Store.ListAttachments(ctx, &store.FindAttachment{
@@ -276,11 +276,10 @@ func (s *APIService) GetMemo(ctx context.Context, request *apipb.GetMemoRequest)
 		if request.Name != "" {
 			return nil, status.Error(codes.InvalidArgument, "specify either name or short_code")
 		}
-		id, valid := identifier.ParseMemoCode(request.ShortCode)
-		if !valid {
+		if !identifier.ValidMemoCode(request.ShortCode) {
 			return nil, status.Error(codes.NotFound, "memo not found")
 		}
-		find.ID = &id
+		find.ShortCode = &request.ShortCode
 	} else {
 		uid, err := ExtractMemoUIDFromName(request.Name)
 		if err != nil {

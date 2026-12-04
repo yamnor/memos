@@ -63,7 +63,9 @@ func insertPostgresMemo(ctx context.Context, tx *sql.Tx, create *store.Memo) err
 	); err != nil {
 		return err
 	}
-	return nil
+	code, err := store.AssignMemoCode(ctx, tx, "postgres", create.ID)
+	create.ShortCode = code
+	return err
 }
 
 func validatePostgresMemoCreate(ctx context.Context, tx *sql.Tx, create *store.Memo) error {
@@ -121,6 +123,9 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 	}
 	if err := filter.AppendConditions(ctx, engine, find.Filters, filter.DialectPostgres, &where, &args); err != nil {
 		return nil, err
+	}
+	if v := find.ShortCode; v != nil {
+		where, args = append(where, "permalink.code = "+placeholder(len(args)+1)), append(args, *v)
 	}
 	if v := find.ID; v != nil {
 		where, args = append(where, "memo.id = "+placeholder(len(args)+1)), append(args, *v)
@@ -194,6 +199,7 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 	// Add id as final tie-breaker
 	orderBy = append(orderBy, "id DESC")
 	fields := []string{
+		"permalink.code AS short_code",
 		`memo.id AS id`,
 		`memo.uid AS uid`,
 		`memo.creator_id AS creator_id`,
@@ -209,14 +215,14 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 			JOIN memo AS parent_memo ON parent_memo.id = parent_relation.related_memo_id
 			WHERE parent_relation.memo_id = memo.id AND parent_relation.type = 'COMMENT'
 			ORDER BY parent_memo.id LIMIT 1) AS parent_uid`,
-		`(SELECT MIN(related_memo_id) FROM memo_relation WHERE memo_id = memo.id AND type = 'COMMENT') AS parent_id`,
+		`(SELECT p.code FROM memo_relation r JOIN memo_permalink p ON p.memo_id = r.related_memo_id WHERE r.memo_id = memo.id AND r.type = 'COMMENT' ORDER BY r.related_memo_id LIMIT 1) AS parent_code`,
 	}
 	if !find.ExcludeContent {
 		fields = append(fields, `memo.content AS content`)
 	}
 
 	query := `SELECT ` + strings.Join(fields, ", ") + `
-		FROM memo
+		FROM memo JOIN memo_permalink permalink ON permalink.memo_id = memo.id
 		LEFT JOIN "user" AS memo_creator ON memo.creator_id = memo_creator.id
 		LEFT JOIN space AS memo_space ON memo.space_id = memo_space.id
 		WHERE ` + strings.Join(where, " AND ") + `
@@ -239,6 +245,7 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 		var memo store.Memo
 		var payloadBytes []byte
 		dests := []any{
+			&memo.ShortCode,
 			&memo.ID,
 			&memo.UID,
 			&memo.CreatorID,
@@ -250,7 +257,7 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 			&payloadBytes,
 			&memo.SpaceID,
 			&memo.ParentUID,
-			&memo.ParentID,
+			&memo.ParentShortCode,
 		}
 		if !find.ExcludeContent {
 			dests = append(dests, &memo.Content)

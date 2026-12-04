@@ -155,3 +155,9 @@ CREATE TABLE user_identity (
 );
 
 CREATE INDEX idx_user_identity_user_id ON user_identity(user_id);
+
+CREATE TABLE IF NOT EXISTS memo_permalink (
+  memo_id INTEGER PRIMARY KEY,
+  code VARCHAR(6) NOT NULL UNIQUE,
+  FOREIGN KEY (memo_id) REFERENCES memo(id) ON DELETE CASCADE
+);

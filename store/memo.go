@@ -50,7 +50,8 @@ type Memo struct {
 	// ID is the system generated unique identifier for the memo.
 	ID int32
 	// UID is the user defined unique identifier for the memo.
-	UID string
+	UID       string
+	ShortCode string
 
 	// Standard fields
 	RowStatus RowStatus
@@ -66,13 +67,14 @@ type Memo struct {
 	SpaceID    *int32
 
 	// Composed fields
-	ParentUID *string
-	ParentID  *int32
+	ParentUID       *string
+	ParentShortCode *string
 }
 
 type FindMemo struct {
-	ID  *int32
-	UID *string
+	ID        *int32
+	UID       *string
+	ShortCode *string
 
 	IDList  []int32
 	UIDList []string

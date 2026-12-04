@@ -207,6 +207,11 @@ func (s *Store) applyMigrations(ctx context.Context, currentSchemaVersion, targe
 		if err := s.execute(ctx, tx, stmt); err != nil {
 			return errors.Wrapf(err, "failed to execute migration %s: %s", file.path, err)
 		}
+		if strings.HasSuffix(file.path, "/00__memo_permalink.sql") {
+			if err := s.backfillMemoCodes(ctx, tx); err != nil {
+				return errors.Wrap(err, "backfill memo permalinks")
+			}
+		}
 		migrationsApplied++
 	}
 
@@ -315,6 +320,9 @@ func (s *Store) Seed(ctx context.Context) error {
 		if err := s.execute(ctx, tx, string(bytes)); err != nil {
 			return errors.Wrapf(err, "seed error: %s", filename)
 		}
+	}
+	if err := s.backfillMemoCodes(ctx, tx); err != nil {
+		return err
 	}
 	return tx.Commit()
 }

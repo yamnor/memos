@@ -306,7 +306,7 @@ function SpaceSwitcher({ className, size = "md" }: { className?: string; size?: 
   if (!site) return switcher;
   return (
     <div className="site-breadcrumb mu-label flex min-w-0 items-center gap-1 text-mu-text">
-      <a className="mu-focus shrink-0 no-underline hover:text-mu-accent focus-visible:outline" href={`https://${site.parent}/`}>
+      <a className="shrink-0 no-underline hover:text-mu-accent" href={`https://${site.parent}/`}>
         {site.parent}
       </a>
       <span aria-hidden="true" className="text-mu-text-secondary">

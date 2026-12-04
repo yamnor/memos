@@ -72,3 +72,17 @@ html[data-memo-site] {
   outline: 2px solid var(--mu-focus);
   outline-offset: 1px;
 }
+
+html[data-memo-site="yamlab.jp"] {
+  --mbe-default-image-align: center;
+}
+
+[data-memo-site="yamlab.jp"] .mbe-root .mbe-image-block:not([data-align]) {
+  text-align: var(--mbe-default-image-align);
+}
+
+/* A photo on its own line may share a Markdown paragraph with a caption. */
+[data-memo-site="yamlab.jp"] .mbe-paragraph > img.mbe-standalone-image-line {
+  display: block;
+  margin-inline: auto;
+}

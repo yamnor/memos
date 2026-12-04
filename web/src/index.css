@@ -138,13 +138,19 @@ html[data-memo-layout="flat"] *::after {
 }
 
 [data-memo-layout="flat"] [data-slot="memo-card"].timeline-same-day {
-  border-bottom: 1px dotted var(--mu-line);
+  border-bottom: 1px dashed var(--mu-line);
 }
 
 [data-memo-layout="flat"] .mbe-root :is(a[href], .mbe-link, .mbe-src-link, .mbe-src-url, .mbe-tag[data-tag]) {
   color: var(--mu-accent);
-  text-decoration: underline dotted currentColor;
+  text-decoration: none;
   text-underline-offset: 0.18em;
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline dotted currentColor;
+    }
+  }
 }
 
 [data-memo-layout="flat"] .mbe-root .mbe-tag[data-tag] {

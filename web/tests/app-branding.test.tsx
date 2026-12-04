@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "@/App";
 
 const instance = vi.hoisted(() => ({
-  profile: {},
+  profile: { instanceUrl: "" },
   generalSetting: { customProfile: undefined as { title: string; logoUrl: string } | undefined },
 }));
 

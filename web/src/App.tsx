@@ -1,6 +1,7 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect } from "react";
 import { Outlet, ScrollRestoration } from "react-router-dom";
+import { useSiteNavigation } from "./components/AppSidebar/useSiteNavigation";
 import { useInstance } from "./contexts/InstanceContext";
 import { TimelineViewProvider } from "./contexts/ViewContext";
 import useNavigateTo from "./hooks/useNavigateTo";
@@ -12,6 +13,16 @@ import { cleanupExpiredOAuthState } from "./utils/oauth";
 const App = () => {
   const navigateTo = useNavigateTo();
   const { profile: instanceProfile, profileLoaded, generalSetting: instanceGeneralSetting } = useInstance();
+
+  const site = useSiteNavigation();
+  useEffect(() => {
+    if (!site) return;
+    const root = document.documentElement;
+    root.dataset.memoLayout = "flat";
+    return () => {
+      delete root.dataset.memoLayout;
+    };
+  }, [site]);
 
   // Apply user preferences reactively
   const direction = useUserLocale();

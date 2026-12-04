@@ -125,14 +125,20 @@
   }
 }
 
+/* Include menus and dialogs mounted outside the app shell. */
+html[data-memo-layout="flat"] *,
+html[data-memo-layout="flat"] *::before,
+html[data-memo-layout="flat"] *::after {
+  border-radius: 0 !important;
+}
+
 [data-memo-layout="flat"] [data-slot="memo-card"] {
   border: 0;
-  border-radius: 0;
   background-color: transparent;
 }
 
 [data-memo-layout="flat"] [data-slot="memo-card"].timeline-same-day {
-  border-bottom: 1px solid var(--mu-line);
+  border-bottom: 1px dotted var(--mu-line);
 }
 
 [data-memo-layout="flat"] .mbe-root :is(a[href], .mbe-link, .mbe-src-link, .mbe-src-url, .mbe-tag[data-tag]) {

@@ -7,7 +7,7 @@ import { useUserLocale } from "@/hooks/useUserLocale";
 
 vi.mock("@/contexts/InstanceContext", () => ({
   useInstance: () => ({
-    profile: { needsSetup: false },
+    profile: { needsSetup: false, instanceUrl: "" },
     profileLoaded: true,
     generalSetting: {},
   }),

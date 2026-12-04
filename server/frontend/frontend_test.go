@@ -39,7 +39,7 @@ func TestFrontendService_CacheHeaderRules(t *testing.T) {
 		},
 		{
 			name:         "spa fallback html is not stored",
-			path:         "/memos/publicmemo",
+			path:         "/p/000001",
 			cacheControl: frontendHTMLCacheControl,
 			pragma:       "no-cache",
 			expires:      "0",
@@ -99,7 +99,7 @@ func TestFrontendService_StaticCacheHeaders(t *testing.T) {
 		},
 		{
 			name:         "spa fallback html is not stored",
-			path:         "/memos/publicmemo",
+			path:         "/p/000001",
 			cacheControl: frontendHTMLCacheControl,
 			pragma:       "no-cache",
 			expires:      "0",
@@ -160,6 +160,7 @@ func TestFrontendService_HiddenPathsDoNotFallbackToIndex(t *testing.T) {
 		"/.well-known/oauth-protected-resource/mcp",
 		"/.well-known/oauth-authorization-server",
 		"/.git/config",
+		"/memos/old-uid",
 		"/u/.hidden",
 	} {
 		req := httptest.NewRequest(http.MethodGet, requestPath, nil)
@@ -170,7 +171,7 @@ func TestFrontendService_HiddenPathsDoNotFallbackToIndex(t *testing.T) {
 		require.NotContains(t, rec.Header().Get("Content-Type"), "text/html", requestPath)
 	}
 
-	req := httptest.NewRequest(http.MethodGet, "/memos/abc", nil)
+	req := httptest.NewRequest(http.MethodGet, "/p/000001", nil)
 	rec := httptest.NewRecorder()
 	e.ServeHTTP(rec, req)
 	require.Equal(t, http.StatusOK, rec.Code)
@@ -205,7 +206,7 @@ func TestFrontendService_DiscoveryRoutesSkipFrontendCacheHeaders(t *testing.T) {
 	}
 
 	// SPA routes keep the frontend HTML policy, so the exclusion stays narrow.
-	req := httptest.NewRequest(http.MethodGet, "/memos/abc", nil)
+	req := httptest.NewRequest(http.MethodGet, "/p/000001", nil)
 	rec := httptest.NewRecorder()
 	e.ServeHTTP(rec, req)
 
@@ -292,7 +293,7 @@ func TestFrontendService_SitemapXML(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code)
 	require.Contains(t, rec.Header().Get("Content-Type"), "application/xml")
 	require.Equal(t, "public, no-cache", rec.Header().Get("Cache-Control"))
-	require.Contains(t, rec.Body.String(), `<loc>https://demo.usememos.com/memos/publicmemo</loc>`)
+	require.Contains(t, rec.Body.String(), `<loc>https://demo.usememos.com/p/000001</loc>`)
 	require.NotContains(t, rec.Body.String(), "privatememo")
 }
 

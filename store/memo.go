@@ -67,6 +67,7 @@ type Memo struct {
 
 	// Composed fields
 	ParentUID *string
+	ParentID  *int32
 }
 
 type FindMemo struct {

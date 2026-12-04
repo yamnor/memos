@@ -43,7 +43,7 @@ function hasAncestorOfType(routes: RouteObject[], path: string, guardType: unkno
 
 describe("router configuration", () => {
   it("uses the same page gutters for the timeline, memo details, and shared memos", () => {
-    for (const path of [ROUTES.EXPLORE, "memos/:uid", "memos/shares/:token"]) {
+    for (const path of [ROUTES.EXPLORE, "p/:code", "memos/shares/:token"]) {
       expect(hasAncestorOfType(routeConfig, path, MainLayout)).toBe(true);
     }
   });
@@ -95,7 +95,7 @@ describe("router configuration", () => {
   });
 
   it("leaves memo feeds available for early queries", () => {
-    for (const path of [ROUTES.EXPLORE, ROUTES.ARCHIVED, CALENDAR_ROUTE_PATTERN, "memos/:uid", "memos/shares/:token", "u/:username"]) {
+    for (const path of [ROUTES.EXPLORE, ROUTES.ARCHIVED, CALENDAR_ROUTE_PATTERN, "p/:code", "memos/shares/:token", "u/:username"]) {
       expect(hasAncestorOfType(routeConfig, path, RequireFullInitializationRoute)).toBe(false);
     }
   });
@@ -106,7 +106,7 @@ describe("router configuration", () => {
       ROUTES.EXPLORE,
       CALENDAR_ROUTE_PATTERN,
       ROUTES.MAP,
-      "memos/:uid",
+      "p/:code",
       "memos/shares/:token",
       "u/:username",
     ]) {

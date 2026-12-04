@@ -9,6 +9,7 @@ import (
 	"github.com/pkg/errors"
 
 	"github.com/usememos/memos/internal/email"
+	"github.com/usememos/memos/internal/identifier"
 	"github.com/usememos/memos/internal/profile"
 	storepb "github.com/usememos/memos/proto/gen/store"
 	"github.com/usememos/memos/store"
@@ -366,7 +367,7 @@ func (d *EmailDispatcher) memoURL(memo *store.Memo) string {
 	if memo == nil || memo.UID == "" || baseURL == "" {
 		return ""
 	}
-	return fmt.Sprintf("%s/memos/%s", baseURL, memo.UID)
+	return fmt.Sprintf("%s/p/%s", baseURL, identifier.MemoCode(memo.ID))
 }
 
 func (d *EmailDispatcher) memoCommentURL(relatedMemo *store.Memo, commentMemo *store.Memo) string {
@@ -374,7 +375,7 @@ func (d *EmailDispatcher) memoCommentURL(relatedMemo *store.Memo, commentMemo *s
 	if relatedMemo == nil || relatedMemo.UID == "" || commentMemo == nil || commentMemo.UID == "" || baseURL == "" {
 		return ""
 	}
-	return fmt.Sprintf("%s/memos/%s#%s", baseURL, relatedMemo.UID, commentMemo.UID)
+	return fmt.Sprintf("%s/p/%s#%s", baseURL, identifier.MemoCode(relatedMemo.ID), commentMemo.UID)
 }
 
 func canViewerAccessMemo(viewer *store.User, memo *store.Memo) bool {

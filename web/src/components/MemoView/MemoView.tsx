@@ -46,7 +46,7 @@ const MemoView = forwardRef<MemoViewHandle, MemoViewProps>((props, ref) => {
     explicitParentPage: parentPageProp,
     pathname: location.pathname,
     search: location.search,
-    memoName: memoData.name,
+    shortCode: memoData.shortCode,
   });
 
   // Blur content when any tag has blur_content enabled in the current user's tag settings.
@@ -107,7 +107,7 @@ const MemoView = forwardRef<MemoViewHandle, MemoViewProps>((props, ref) => {
 
   useImperativeHandle(ref, () => ({ openEditor }), [openEditor]);
 
-  const isInMemoDetailPage = isMemoDetailPath(location.pathname, memoData.name);
+  const isInMemoDetailPage = isMemoDetailPath(location.pathname, memoData.shortCode);
   const showParentStrip = showsParentStrip(location.pathname, memoData);
   // A card carries one strip at most: above it for what it comments on, or below it for its comments.
   const showCommentPreview = !isInMemoDetailPage && !showParentStrip && memoData.commentCount > 0;

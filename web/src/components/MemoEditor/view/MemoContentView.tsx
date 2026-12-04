@@ -4,10 +4,12 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { MemoMarkdown } from "@/components/MemoEditor/MemoMarkdown";
 import { createMemoNavigationState } from "@/components/MemoView/navigation";
+import { memoServiceClient } from "@/connect";
 import { useContentSearchTerms } from "@/contexts/MemoFilterContext";
 import { useDevicePreferences } from "@/hooks/useDevicePreferences";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { markdownStyles } from "@/lib/markdownStyles";
+import { memoPath } from "@/lib/memo-path";
 import { cn } from "@/lib/utils";
 import { getCreatorHomePath } from "@/router/routes";
 import type { Attachment } from "@/types/proto/api/attachment_service_pb";
@@ -107,7 +109,10 @@ const MemoContentViewImpl = (props: MemoContentViewProps) => {
     if (target) {
       target.scrollIntoView({ behavior: "smooth", block: "center" });
     } else if (memoName) {
-      navigate(`/${memoName}${href}`, { state: parentPage ? createMemoNavigationState(parentPage) : undefined });
+      void memoServiceClient
+        .getMemo({ name: memoName })
+        .then((m) => navigate(memoPath(m.shortCode) + href, { state: parentPage ? createMemoNavigationState(parentPage) : undefined }))
+        .catch(() => navigate("/404"));
     }
     return true;
   };

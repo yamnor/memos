@@ -1,9 +1,11 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { AtSignIcon, CheckIcon, MessageSquareIcon, TrashIcon, XIcon } from "lucide-react";
 import UserAvatar from "@/components/UserAvatar";
+import { memoServiceClient } from "@/connect";
 import useNavigateTo from "@/hooks/useNavigateTo";
 import { useArchiveNotification, useDeleteNotification } from "@/hooks/useUserQueries";
 import { handleError } from "@/lib/error";
+import { memoPath } from "@/lib/memo-path";
 import { showErrorToast, toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { UserNotification, UserNotification_Status } from "@/types/proto/api/user_service_pb";
@@ -68,7 +70,12 @@ function MemoMentionMessage({ notification }: Props) {
   const targetName = mentionPayload.relatedMemo || mentionPayload.memo;
 
   const handleNavigate = async () => {
-    navigateTo(`/${targetName}`);
+    navigateTo(
+      await memoServiceClient.getMemo({ name: targetName }).then(
+        (m) => memoPath(m.shortCode),
+        () => "/404",
+      ),
+    );
     if (isUnread) {
       await handleArchiveMessage(true);
     }

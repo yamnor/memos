@@ -1,4 +1,5 @@
 import { Code, ConnectError } from "@connectrpc/connect";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowUpLeftFromCircleIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo as useReactMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
@@ -6,15 +7,16 @@ import MemoCommentSection, { type MemoCommentSectionHandle } from "@/components/
 import MemoParentPlaceholder, { type MemoParentStatus } from "@/components/MemoParentPlaceholder";
 import MemoView, { type MemoViewHandle } from "@/components/MemoView";
 import { createMemoNavigationState, resolveMemoDetailOrigin } from "@/components/MemoView/navigation";
+import { memoServiceClient } from "@/connect";
 import { useAppSidebar } from "@/contexts/AppSidebarContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useInstance } from "@/contexts/InstanceContext";
 import { MentionResolutionProvider } from "@/contexts/MentionResolutionContext";
 import useMemoDetailError from "@/hooks/useMemoDetailError";
-import { useInfiniteMemoComments, useMemo } from "@/hooks/useMemoQueries";
+import { memoKeys, useInfiniteMemoComments, useMemo } from "@/hooks/useMemoQueries";
 import { useSharedMemo, withShareAttachmentLinks } from "@/hooks/useMemoShareQueries";
 import { LEGACY_MEMO_COMMENTS_ANCHOR_ID, MEMO_COMMENTS_ANCHOR_ID } from "@/lib/memo-comments";
-import { memoNamePrefix } from "@/lib/resource-names";
+import { memoPath } from "@/lib/memo-path";
 import { isMemoBlurred } from "@/lib/tag";
 import { ROUTES } from "@/router/routes";
 import type { Attachment } from "@/types/proto/api/attachment_service_pb";
@@ -106,7 +108,17 @@ const MemoDetail = () => {
   const isShareMode = !!shareToken;
 
   // Primary memo fetch — share token or direct name.
-  const memoNameFromParams = params.uid ? `${memoNamePrefix}${params.uid}` : "";
+  const permalink = useQuery({
+    queryKey: ["memo-permalink", params.code],
+    enabled: !!params.code && authInitialized,
+    queryFn: async ({ signal, client }) => {
+      const memo = await memoServiceClient.getMemo({ shortCode: params.code }, { signal });
+      client.setQueryData(memoKeys.detail(memo.name), memo);
+      return memo.name;
+    },
+    retry: false,
+  });
+  const memoNameFromParams = permalink.error ? "" : (permalink.data ?? "");
   const {
     data: memoFromDirect,
     error: directError,
@@ -136,7 +148,7 @@ const MemoDetail = () => {
   }, [isShareMode, memo, shareToken]);
 
   useMemoDetailError({
-    error: error as Error | null,
+    error: (permalink.error || error) as Error | null,
   });
 
   const {
@@ -259,7 +271,7 @@ const MemoDetail = () => {
           <div className="w-auto inline-block mb-2 md:hidden">
             <Link
               className="px-3 py-1 border border-mu-line rounded-mu-lg max-w-xs w-auto mu-body flex flex-row justify-start items-center flex-nowrap text-mu-text-secondary hover:shadow hover:opacity-80"
-              to={`/${parentMemo.name}`}
+              to={memoPath(parentMemo.shortCode)}
               state={createMemoNavigationState(parentPage)}
               viewTransition
             >

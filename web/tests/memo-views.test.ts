@@ -8,8 +8,8 @@ describe("memo scopes", () => {
   it("resolves collection and detail routes", () => {
     expect(resolveMemoScope("/archived")).toBe("archived");
     expect(resolveMemoScope("/explore")).toBe("explore");
-    expect(resolveMemoScope("/memos/123", { detailFrom: "/archived?filter=tagSearch%3Awork" })).toBe("archived");
-    expect(resolveMemoScope("/memos/123", { memoArchived: true })).toBe("archived");
+    expect(resolveMemoScope("/p/000123", { detailFrom: "/archived?filter=tagSearch%3Awork" })).toBe("archived");
+    expect(resolveMemoScope("/p/000123", { memoArchived: true })).toBe("archived");
     expect(resolveMemoScope("/settings", { fallback: "explore" })).toBe("explore");
   });
 
@@ -29,7 +29,7 @@ describe("memo scopes", () => {
     expect(isMemoCollectionRoute("/Calendar/2026/08/02/")).toBe(true);
     expect(isMemoCollectionRoute("/calendars")).toBe(false);
     expect(isMemoScopeRoute("/u/steven")).toBe(false);
-    expect(isMemoCollectionRoute("/memos/123")).toBe(false);
+    expect(isMemoCollectionRoute("/p/000123")).toBe(false);
     expect(isMemoCollectionRoute("/attachments")).toBe(false);
   });
 });

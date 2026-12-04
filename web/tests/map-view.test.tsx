@@ -70,6 +70,8 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
+vi.mock("@/connect", () => ({ memoServiceClient: { getMemo: async () => ({ shortCode: "000001" }) } }));
+
 function start(selection = "memo=memos%2Fone") {
   render(
     <MemoryRouter initialEntries={[`/spaces/travel/map?lat=35&lng=135&zoom=12&${selection}`]}>
@@ -111,7 +113,9 @@ describe("map composer", () => {
     const options = mocks.toast.mock.calls[0][0];
     expect(options.title).toBe("map.saved-outside-filter");
     expect(options.actionProps.children).toBe("map.open-memo");
-    act(() => options.actionProps.onClick());
+    await act(async () => {
+      await options.actionProps.onClick();
+    });
   });
   it("reports refresh failure without claiming the saved memo is outside the filter", async () => {
     mocks.refetch.mockResolvedValue({ isError: true });

@@ -41,6 +41,8 @@ vi.mock("@/lib/toast", () => ({ toast: { add: vi.fn(), close: vi.fn() }, showErr
 const createMemo = (state: State, parent = ""): Memo =>
   ({
     name: "memos/1",
+    shortCode: "000001",
+    parentShortCode: parent ? "000002" : "",
     creator: "users/alice",
     content: "memo",
     state,
@@ -52,7 +54,7 @@ const renderActions = (state: State, parent = "", parentPage?: string) => {
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={["/memos/1"]}>{children}</MemoryRouter>
+      <MemoryRouter initialEntries={["/p/000001"]}>{children}</MemoryRouter>
     </QueryClientProvider>
   );
 
@@ -120,8 +122,8 @@ describe("Memo detail mutation navigation", () => {
   });
 
   it.each([
-    ["", "http://localhost:3000/memos/1"],
-    ["memos/parent", "http://localhost:3000/memos/parent#1"],
+    ["", "http://localhost:3000/p/000001"],
+    ["memos/parent", "http://localhost:3000/p/000002#1"],
   ])("copies a link that lands on the memo, or on the comment inside its parent (parent: %s)", (parent, link) => {
     const { result } = renderActions(State.NORMAL, parent);
     act(() => result.current.handlers.handleCopyLink());

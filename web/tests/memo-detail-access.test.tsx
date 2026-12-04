@@ -28,12 +28,12 @@ vi.mock("@/contexts/MentionResolutionContext", () => ({
 vi.mock("@/utils/i18n", () => ({ useTranslate: () => (key: string) => key }));
 vi.mock("@/lib/toast", () => ({ toast: { add: state.toastError, close: vi.fn() }, showErrorToast: state.toastError }));
 
-function renderDetail(client: QueryClient, name = "memos/restored") {
+function renderDetail(client: QueryClient) {
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[`/${name}`]}>
+      <MemoryRouter initialEntries={["/p/000001"]}>
         <Routes>
-          <Route path="/memos/:uid" element={<MemoDetail />} />
+          <Route path="/p/:code" element={<MemoDetail />} />
           <Route path="/404" element={<div>not found</div>} />
         </Routes>
       </MemoryRouter>
@@ -102,11 +102,18 @@ describe("memo detail access recovery", () => {
   it.each([false, true])("classifies parent 401 according to the current viewer (signed in: %s)", async (signedIn) => {
     if (signedIn) state.currentUser = { name: "users/alice" };
     const client = createClient();
-    const comment = create(MemoSchema, { name: "memos/comment", content: "Public comment", parent: "memos/private-parent" });
-    state.getMemo.mockImplementation(({ name }) =>
-      name === comment.name ? Promise.resolve(comment) : Promise.reject(new ConnectError("authentication required", Code.Unauthenticated)),
+    const comment = create(MemoSchema, {
+      name: "memos/comment",
+      shortCode: "000007",
+      content: "Public comment",
+      parent: "memos/private-parent",
+    });
+    state.getMemo.mockImplementation(({ name, shortCode }) =>
+      shortCode === "000001" || name === comment.name
+        ? Promise.resolve(comment)
+        : Promise.reject(new ConnectError("authentication required", Code.Unauthenticated)),
     );
-    renderDetail(client, comment.name);
+    renderDetail(client);
     expect(await screen.findByText(signedIn ? "memo.parent-load-error" : "memo.parent-unavailable")).toBeInTheDocument();
     expect(screen.getByText("Public comment")).toBeInTheDocument();
     expect(screen.queryByText("not found")).not.toBeInTheDocument();
@@ -124,16 +131,16 @@ describe("memo detail access recovery", () => {
 
   it("lets a guest retry a transient parent error", async () => {
     const client = createClient();
-    const comment = create(MemoSchema, { name: "memos/comment", content: "Public comment", parent: "memos/parent" });
+    const comment = create(MemoSchema, { name: "memos/comment", shortCode: "000007", content: "Public comment", parent: "memos/parent" });
     let parentAvailable = false;
-    state.getMemo.mockImplementation(({ name }) =>
-      name === comment.name
+    state.getMemo.mockImplementation(({ name, shortCode }) =>
+      shortCode === "000001" || name === comment.name
         ? Promise.resolve(comment)
         : parentAvailable
           ? Promise.resolve(create(MemoSchema, { name, content: "Parent memo" }))
           : Promise.reject(new ConnectError("offline", Code.Unavailable)),
     );
-    renderDetail(client, comment.name);
+    renderDetail(client);
     const retry = await screen.findByRole("button", { name: "search.retry" });
     parentAvailable = true;
     fireEvent.click(retry);

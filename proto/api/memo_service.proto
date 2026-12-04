@@ -27,7 +27,10 @@ service MemoService {
 
   // GetMemo gets a memo. Requires read access to the memo.
   rpc GetMemo(GetMemoRequest) returns (Memo) {
-    option (google.api.http) = {get: "/api/{name=memos/*}"};
+    option (google.api.http) = {
+      get: "/api/{name=memos/*}"
+      additional_bindings {get: "/api/posts/{short_code}"}
+    };
     option (google.api.method_signature) = "name";
   }
 
@@ -269,6 +272,11 @@ message Memo {
   // can read.
   int32 comment_count = 18 [(google.api.field_behavior) = OUTPUT_ONLY];
 
+  // Stable code used by the browser permalink.
+  string short_code = 19 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Permalink code of a comment's parent, when present.
+  string parent_short_code = 20 [(google.api.field_behavior) = OUTPUT_ONLY];
+
   // Property holds properties computed from the memo content.
   message Property {
     // The text of the H1 heading when it is the first block of the content.
@@ -357,10 +365,11 @@ message ListMemosResponse {
 
 // Request message for MemoService.GetMemo.
 message GetMemoRequest {
-  // Required. The resource name of the memo.
+  // Alternative to name. Six-character browser permalink code.
+  string short_code = 2;
+  // The resource name of the memo when looking up by UID.
   // Format: memos/{memo}
   string name = 1 [
-    (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference) = {type: "memos.api/Memo"}
   ];
 }
@@ -485,6 +494,7 @@ message MemoRelation {
     // Output only. A plain-text snippet of the memo content. Empty in
     // ListMemos responses.
     string snippet = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+    string short_code = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
   }
 }
 

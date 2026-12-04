@@ -13,6 +13,7 @@ import (
 	"github.com/pkg/errors"
 
 	"github.com/usememos/memos/internal/httphandler"
+	"github.com/usememos/memos/internal/identifier"
 	"github.com/usememos/memos/internal/profile"
 	"github.com/usememos/memos/store"
 )
@@ -134,6 +135,9 @@ func setFrontendCacheHeaders(w http.ResponseWriter, requestPath string) {
 // RFC 8615 reserves for registered metadata that clients probe and expect a
 // 404 for when the server does not offer it, and out of probes like "/.git/".
 func shouldServeFrontendHTML(requestPath string) bool {
+	if strings.HasPrefix(requestPath, "/memos/") && !strings.HasPrefix(requestPath, "/memos/shares/") {
+		return false
+	}
 	if requestPath == "/" || requestPath == "/index.html" {
 		return true
 	}
@@ -196,7 +200,7 @@ func (s *FrontendService) getSitemapXML(w http.ResponseWriter, r *http.Request) 
 	urls := make([]sitemapURL, 0, len(memos))
 	for _, memo := range memos {
 		urls = append(urls, sitemapURL{
-			Loc: instanceURL + "/memos/" + memo.UID,
+			Loc: instanceURL + "/p/" + identifier.MemoCode(memo.ID),
 		})
 	}
 

@@ -962,6 +962,11 @@ paths:
                   required: true
                   schema:
                     type: string
+                - name: shortCode
+                  in: query
+                  description: Alternative to name. Six-character browser permalink code.
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK
@@ -1392,6 +1397,39 @@ paths:
                 "200":
                     description: OK
                     content: {}
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/posts/{shortCode}:
+        get:
+            tags:
+                - MemoService
+            description: GetMemo gets a memo. Requires read access to the memo.
+            operationId: MemoService_GetMemo
+            parameters:
+                - name: shortCode
+                  in: path
+                  description: Alternative to name. Six-character browser permalink code.
+                  required: true
+                  schema:
+                    type: string
+                - name: name
+                  in: query
+                  description: |-
+                    The resource name of the memo when looking up by UID.
+                     Format: memos/{memo}
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Memo'
                 default:
                     description: Default error response
                     content:
@@ -4784,6 +4822,14 @@ components:
                         Output only. The number of comments directly on this memo that the caller
                          can read.
                     format: int32
+                shortCode:
+                    readOnly: true
+                    type: string
+                    description: Stable code used by the browser permalink.
+                parentShortCode:
+                    readOnly: true
+                    type: string
+                    description: Permalink code of a comment's parent, when present.
             description: Memo is a Markdown note written by a user.
         MemoRelation:
             required:
@@ -4824,6 +4870,9 @@ components:
                     description: |-
                         Output only. A plain-text snippet of the memo content. Empty in
                          ListMemos responses.
+                shortCode:
+                    readOnly: true
+                    type: string
             description: MemoRef identifies a memo in a relation.
         MemoShare:
             type: object

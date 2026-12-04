@@ -10,6 +10,7 @@ import { useMemoComments } from "@/hooks/useMemoQueries";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { useUsersByNames } from "@/hooks/useUserQueries";
 import { MEMO_COMMENTS_ANCHOR_ID } from "@/lib/memo-comments";
+import { memoPath } from "@/lib/memo-path";
 import { extractMemoIdFromName } from "@/lib/resource-names";
 import { cn } from "@/lib/utils";
 import { useTranslate } from "@/utils/i18n";
@@ -71,7 +72,7 @@ const MemoCommentListView: React.FC = () => {
           return (
             <Link
               key={comment.name}
-              to={`/${memo.name}#${uid}`}
+              to={`${memoPath(memo.shortCode)}#${uid}`}
               state={createMemoNavigationState(parentPage)}
               viewTransition
               className={METADATA_COMPACT_ROW_CLASSES}
@@ -92,7 +93,7 @@ const MemoCommentListView: React.FC = () => {
         })}
         {(collapsed || commentAmount > COMMENT_PREVIEW_LIMIT) && (
           <Link
-            to={`/${memo.name}#${MEMO_COMMENTS_ANCHOR_ID}`}
+            to={`${memoPath(memo.shortCode)}#${MEMO_COMMENTS_ANCHOR_ID}`}
             state={createMemoNavigationState(parentPage)}
             viewTransition
             className={METADATA_COMPACT_ROW_CLASSES}

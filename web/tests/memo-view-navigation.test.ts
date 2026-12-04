@@ -10,7 +10,7 @@ import {
 } from "@/components/MemoView/navigation";
 
 describe("parent strip", () => {
-  const comment = { name: "memos/comment", parent: "memos/parent" };
+  const comment = { shortCode: "00000c", parentShortCode: "00000b", parent: "memos/parent" };
 
   it("shows on a comment's card wherever the comment is listed away from its thread", () => {
     for (const pathname of ["/", "/explore", "/archived", "/calendar/2026/11", "/spaces/team", "/memos/unrelated"]) {
@@ -19,14 +19,14 @@ describe("parent strip", () => {
   });
 
   it("stays off on the comment's own page, on its parent's page and on a shared memo", () => {
-    expect(showsParentStrip("/memos/comment", comment)).toBe(false);
-    expect(showsParentStrip("/memos/parent", comment)).toBe(false);
+    expect(showsParentStrip("/p/00000c", comment)).toBe(false);
+    expect(showsParentStrip("/p/00000b", comment)).toBe(false);
     expect(showsParentStrip("/memos/shares/token", comment)).toBe(false);
   });
 
   it("never shows on a top-level memo", () => {
-    expect(showsParentStrip("/", { name: "memos/top" })).toBe(false);
-    expect(showsParentStrip("/", { name: "memos/top", parent: "" })).toBe(false);
+    expect(showsParentStrip("/", { shortCode: "00000a", parentShortCode: "" })).toBe(false);
+    expect(showsParentStrip("/", { shortCode: "00000a", parentShortCode: "", parent: "" })).toBe(false);
   });
 });
 
@@ -36,7 +36,7 @@ describe("memo view navigation", () => {
       resolveMemoParentPage({
         pathname: "/archived",
         search: "?filter=tagSearch%3Awork",
-        memoName: "memos/123",
+        shortCode: "000123",
       }),
     ).toBe("/archived?filter=tagSearch%3Awork");
   });
@@ -45,15 +45,15 @@ describe("memo view navigation", () => {
     expect(
       resolveMemoParentPage({
         explicitParentPage: "/explore?filter=contentSearch%3Aroadmap",
-        pathname: "/memos/123",
+        pathname: "/p/000123",
         search: "",
-        memoName: "memos/123",
+        shortCode: "000123",
       }),
     ).toBe("/explore?filter=contentSearch%3Aroadmap");
   });
 
   it("keeps a filtered creator collection origin intact", () => {
-    expect(resolveMemoParentPage({ pathname: "/", search: "?creator=alice&filter=tagSearch%3Awork", memoName: "memos/123" })).toBe(
+    expect(resolveMemoParentPage({ pathname: "/", search: "?creator=alice&filter=tagSearch%3Awork", shortCode: "000123" })).toBe(
       "/?creator=alice&filter=tagSearch%3Awork",
     );
   });
@@ -75,32 +75,32 @@ describe("memo view navigation", () => {
     expect(resolveMemoDetailOrigin(createMemoNavigationState("/explore?filter=tagSearch%3Awork"))).toBe("/explore?filter=tagSearch%3Awork");
   });
 
-  it.each(["/memos/123", "/memos/123/", "/Memos/123", "/memos/shares/token", "/Memos/Shares/token/"])(
+  it.each(["/p/000123", "/p/000123/", "/P/000123", "/memos/shares/token", "/Memos/Shares/token/"])(
     "does not treat %s as its own origin",
     (pathname) => {
-      expect(isMemoDetailPath(pathname, "memos/123")).toBe(true);
-      expect(resolveMemoParentPage({ pathname, search: "", memoName: "memos/123" })).toBe("/");
+      expect(isMemoDetailPath(pathname, "000123")).toBe(true);
+      expect(resolveMemoParentPage({ pathname, search: "", shortCode: "000123" })).toBe("/");
     },
   );
 
   it("does not confuse a different memo route with the current memo detail", () => {
-    const pathname = "/memos/1234";
-    expect(isMemoDetailPath(pathname, "memos/123")).toBe(false);
-    expect(resolveMemoParentPage({ pathname, search: "", memoName: "memos/123" })).toBe(pathname);
+    const pathname = "/p/0001234";
+    expect(isMemoDetailPath(pathname, "000123")).toBe(false);
+    expect(resolveMemoParentPage({ pathname, search: "", shortCode: "000123" })).toBe(pathname);
   });
 
   it("rejects extra path segments after a share token", () => {
-    expect(isMemoDetailPath("/memos/shares/token/extra", "memos/123")).toBe(false);
+    expect(isMemoDetailPath("/memos/shares/token/extra", "000123")).toBe(false);
   });
 
-  it.each(["/memos/123", "/Memos/123/", "/memos/shares/token", "/Memos/Shares/token/"])(
+  it.each(["/p/000123", "/P/000123/", "/memos/shares/token", "/Memos/Shares/token/"])(
     "recognizes %s as a Memo resource route",
     (pathname) => {
       expect(isMemoResourcePath(pathname)).toBe(true);
     },
   );
 
-  it.each(["/", "/memos", "/memos/123/extra", "/memos/shares/token/extra"])("rejects %s as a Memo resource route", (pathname) => {
+  it.each(["/", "/memos", "/p/000123/extra", "/memos/shares/token/extra"])("rejects %s as a Memo resource route", (pathname) => {
     expect(isMemoResourcePath(pathname)).toBe(false);
   });
 

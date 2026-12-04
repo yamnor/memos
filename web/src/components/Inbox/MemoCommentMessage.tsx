@@ -1,9 +1,11 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { CheckIcon, MessageCircleIcon, TrashIcon, XIcon } from "lucide-react";
 import UserAvatar from "@/components/UserAvatar";
+import { memoServiceClient } from "@/connect";
 import useNavigateTo from "@/hooks/useNavigateTo";
 import { useArchiveNotification, useDeleteNotification } from "@/hooks/useUserQueries";
 import { handleError } from "@/lib/error";
+import { memoPath } from "@/lib/memo-path";
 import { showErrorToast, toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { UserNotification, UserNotification_Status } from "@/types/proto/api/user_service_pb";
@@ -66,7 +68,12 @@ function MemoCommentMessage({ notification }: Props) {
   const isUnread = notification.status === UserNotification_Status.UNREAD;
 
   const handleNavigateToMemo = async () => {
-    navigateTo(`/${commentPayload.relatedMemo}`);
+    navigateTo(
+      await memoServiceClient.getMemo({ name: commentPayload.relatedMemo }).then(
+        (m) => memoPath(m.shortCode),
+        () => "/404",
+      ),
+    );
     if (isUnread) {
       await handleArchiveMessage(true);
     }

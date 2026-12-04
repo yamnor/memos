@@ -55,7 +55,7 @@ const openMenu = async (memo: Memo, props: { readonly?: boolean; parentPage?: st
 const menuItemLabels = () => screen.getAllByRole("menuitem").map((item) => item.textContent);
 
 const memoOf = (fields: Parameters<typeof create<typeof MemoSchema>>[1] = {}) =>
-  create(MemoSchema, { name: "memos/1", state: State.NORMAL, ...fields });
+  create(MemoSchema, { name: "memos/1", shortCode: "000001", state: State.NORMAL, ...fields });
 
 describe("MemoActionMenu", () => {
   beforeEach(() => {
@@ -80,10 +80,10 @@ describe("MemoActionMenu", () => {
     await openMenu(memoOf(), { parentPage: "/explore" });
     const open = screen.getByRole("menuitem", { name: "common.open" });
     expect(open.tagName).toBe("A");
-    expect(open).toHaveAttribute("href", "/memos/1");
+    expect(open).toHaveAttribute("href", "/p/000001");
 
     fireEvent.click(open);
-    expect(screen.getByTestId("location")).toHaveTextContent('/memos/1|{"from":"/explore"}');
+    expect(screen.getByTestId("location")).toHaveTextContent('/p/000001|{"from":"/explore"}');
   });
 
   it("hides Open on the memo's own page", async () => {
@@ -188,7 +188,9 @@ describe("MemoActionMenu", () => {
     [false, ["common.edit", "common.copy", "common.delete"]],
     [true, ["common.edit", "memo.task-actions.check-all", "common.copy", "common.delete"]],
   ] as const)("shows comment actions without Open, Pin, Archive or More (tasks: %s)", async (hasTaskList, labels) => {
-    await openMenu(memoOf({ name: "memos/2", parent: "memos/1", property: { hasTaskList, hasIncompleteTasks: hasTaskList } }));
+    await openMenu(
+      memoOf({ name: "memos/2", shortCode: "000002", parent: "memos/1", property: { hasTaskList, hasIncompleteTasks: hasTaskList } }),
+    );
     expect(menuItemLabels()).toEqual(labels);
 
     fireEvent.click(screen.getByRole("menuitem", { name: "common.delete" }));
@@ -197,12 +199,12 @@ describe("MemoActionMenu", () => {
   });
 
   it("gives a read-only comment only Copy", async () => {
-    await openMenu(memoOf({ name: "memos/2", parent: "memos/1" }), { readonly: true });
+    await openMenu(memoOf({ name: "memos/2", shortCode: "000002", parent: "memos/1" }), { readonly: true });
     expect(menuItemLabels()).toEqual(["common.copy"]);
   });
 
   it("is a quiet compact control that takes the accent fill while open", async () => {
-    const memo = create(MemoSchema, { name: "memos/1", state: State.NORMAL, pinned: false });
+    const memo = create(MemoSchema, { name: "memos/1", shortCode: "000001", state: State.NORMAL, pinned: false });
     render(
       <MemoryRouter>
         <MemoActionMenu memo={memo} />

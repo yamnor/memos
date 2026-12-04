@@ -5,7 +5,7 @@ import MemoCommentListView from "@/components/MemoView/components/MemoCommentLis
 
 const state = vi.hoisted(() => ({
   includeComments: false,
-  memo: { name: "memos/top", parent: undefined as string | undefined },
+  memo: { name: "memos/top", shortCode: "000006", parent: undefined as string | undefined },
   commentAmount: 2,
   useMemoComments: vi.fn(),
 }));
@@ -43,7 +43,7 @@ const renderStrip = () =>
 describe("<MemoCommentListView>", () => {
   beforeEach(() => {
     state.includeComments = false;
-    state.memo = { name: "memos/top", parent: undefined };
+    state.memo = { name: "memos/top", shortCode: "000006", parent: undefined };
     state.commentAmount = 2;
     state.useMemoComments.mockReset();
   });
@@ -61,14 +61,14 @@ describe("<MemoCommentListView>", () => {
     renderStrip();
 
     const link = screen.getByRole("link", { name: "memo.comment.view-all-count:2" });
-    expect(link).toHaveAttribute("href", "/memos/top#memo-comments");
+    expect(link).toHaveAttribute("href", "/p/000006#memo-comments");
     expect(screen.queryByText("First comment")).not.toBeInTheDocument();
     expect(state.useMemoComments).toHaveBeenCalledWith("memos/top", expect.objectContaining({ enabled: false }));
   });
 
   it("still previews a comment's replies, which show under a thread and not in a list", () => {
     state.includeComments = true;
-    state.memo = { name: "memos/comment", parent: "memos/top" };
+    state.memo = { name: "memos/comment", shortCode: "000007", parent: "memos/top" };
     renderStrip();
 
     expect(screen.getByText("First comment")).toBeInTheDocument();

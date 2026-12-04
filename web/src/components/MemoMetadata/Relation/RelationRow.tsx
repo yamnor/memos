@@ -2,6 +2,7 @@ import { LinkIcon, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { createMemoNavigationState } from "@/components/MemoView/navigation";
+import { memoPath } from "@/lib/memo-path";
 import type { MemoRelation_MemoRef } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import { METADATA_ROW_CLASSES, METADATA_ROW_LABEL_CLASSES, METADATA_ROW_TEXT_CLASSES, MetadataRowIconSlot } from "../MetadataSection";
@@ -27,7 +28,7 @@ const RelationRow = ({ memo, parentPage, icon = LinkIcon, variant = "row", trail
   return (
     <Link
       className={variant === "row" ? METADATA_ROW_CLASSES : METADATA_ROW_LABEL_CLASSES}
-      to={`/${memo.name}`}
+      to={memoPath(memo.shortCode)}
       title={title}
       state={parentPage ? createMemoNavigationState(parentPage) : undefined}
       viewTransition

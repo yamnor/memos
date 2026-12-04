@@ -7,10 +7,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { getLocationCoordinatesText } from "@/components/MemoMetadata/Location/locationHelpers";
 import { MEMO_PANEL_INSET, MEMO_PANEL_WIDTH_CSS, MemoPanel, MemoPanelList, type MemoPanelSize } from "@/components/MemoPanel";
 import { createMemoNavigationState } from "@/components/MemoView/navigation";
+import { memoServiceClient } from "@/connect";
 import { useMemoFilterContext } from "@/contexts/MemoFilterContext";
 import { useSpaceContext } from "@/contexts/SpaceContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import useMediaQuery from "@/hooks/useMediaQuery";
+import { memoPath } from "@/lib/memo-path";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { LocationSchema } from "@/types/proto/api/memo_service_pb";
@@ -140,9 +142,15 @@ export function MapView() {
         timeout: 8000,
         actionProps: {
           children: t("map.open-memo"),
-          onClick: () => {
+          onClick: async () => {
             toast.close(id);
-            navigate(`/${name}`, { state: createMemoNavigationState(`${location.pathname}${location.search}`) });
+            navigate(
+              await memoServiceClient.getMemo({ name: name }).then(
+                (m) => memoPath(m.shortCode),
+                () => "/404",
+              ),
+              { state: createMemoNavigationState(`${location.pathname}${location.search}`) },
+            );
           },
         },
       });

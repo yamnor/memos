@@ -214,6 +214,7 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 			JOIN memo AS parent_memo ON parent_memo.id = parent_relation.related_memo_id
 			WHERE parent_relation.memo_id = memo.id AND parent_relation.type = 'COMMENT'
 			ORDER BY parent_memo.id LIMIT 1) AS parent_uid`,
+		`(SELECT MIN(related_memo_id) FROM memo_relation WHERE memo_id = memo.id AND type = 'COMMENT') AS parent_id`,
 	}
 	if !find.ExcludeContent {
 		fields = append(fields, "`memo`.`content` AS `content`")
@@ -253,6 +254,7 @@ func (d *DB) ListMemos(ctx context.Context, find *store.FindMemo) ([]*store.Memo
 			&payloadBytes,
 			&memo.SpaceID,
 			&memo.ParentUID,
+			&memo.ParentID,
 		}
 		if !find.ExcludeContent {
 			dests = append(dests, &memo.Content)

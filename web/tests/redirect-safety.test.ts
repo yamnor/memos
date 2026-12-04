@@ -11,7 +11,7 @@ describe("getSafeRedirectPath", () => {
   it("accepts safe same-origin internal paths", () => {
     expect(getSafeRedirectPath("/home")).toBe("/home");
     expect(getSafeRedirectPath("/setting")).toBe("/setting");
-    expect(getSafeRedirectPath("/memos/abc")).toBe("/memos/abc");
+    expect(getSafeRedirectPath("/p/000abc")).toBe("/p/000abc");
     expect(getSafeRedirectPath("/explore?foo=1")).toBe("/explore?foo=1");
     expect(getSafeRedirectPath("/explore#anchor")).toBe("/explore#anchor");
   });
@@ -52,9 +52,7 @@ describe("buildAuthRoute", () => {
 
   it("preserves the reason parameter", () => {
     expect(buildAuthRoute({ reason: "protected-memo" })).toBe("/auth?reason=protected-memo");
-    expect(buildAuthRoute({ redirect: "/memos/abc", reason: "protected-memo" })).toBe(
-      "/auth?redirect=%2Fmemos%2Fabc&reason=protected-memo",
-    );
+    expect(buildAuthRoute({ redirect: "/p/000abc", reason: "protected-memo" })).toBe("/auth?redirect=%2Fp%2F000abc&reason=protected-memo");
   });
 
   it("exposes the canonical redirect query key", () => {
@@ -68,7 +66,7 @@ describe("isPublicRoute", () => {
     expect(isPublicRoute("/auth/signup")).toBe(true);
     expect(isPublicRoute("/about")).toBe(true);
     expect(isPublicRoute("/explore")).toBe(true);
-    expect(isPublicRoute("/memos/abc")).toBe(true);
+    expect(isPublicRoute("/p/000abc")).toBe(true);
     expect(isPublicRoute("/memos/shares/abc")).toBe(true);
     expect(isPublicRoute("/u/steven")).toBe(true);
   });
@@ -93,7 +91,7 @@ describe("shouldGatePrivateInstance", () => {
   });
 
   it("gates anonymous visitors to non-share pages on a private instance", () => {
-    for (const pathname of ["/", "/explore", "/about", "/memos/abc", "/u/steven", "/setting"]) {
+    for (const pathname of ["/", "/explore", "/about", "/p/000abc", "/u/steven", "/setting"]) {
       expect(shouldGatePrivateInstance({ isPrivateInstance: true, isAuthenticated: false, pathname })).toBe(true);
     }
   });

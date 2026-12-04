@@ -25,11 +25,15 @@ vi.mock("@/hooks/useNearViewport", () => ({ useNearViewport: () => ({ ref: { cur
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ userTagsSetting: state.tagsSetting }) }));
 vi.mock("@/utils/i18n", () => ({ useTranslate: () => (key: string) => key }));
 vi.mock("@/components/MemoView/MemoViewContext", () => ({
-  useMemoViewContext: () => ({ memo: { name: "memos/child", parent: "memos/parent" }, parentPage: "/explore?filter=tagSearch%3Awork" }),
+  useMemoViewContext: () => ({
+    memo: { name: "memos/child", shortCode: "000008", parent: "memos/parent" },
+    parentPage: "/explore?filter=tagSearch%3Awork",
+  }),
 }));
 
 const parent = (overrides: Record<string, unknown> = {}) => ({
   name: "memos/parent",
+  shortCode: "000002",
   content: "# Roadmap\n\nThree themes for the quarter.",
   snippet: "Roadmap Three themes for the quarter.",
   tags: [] as string[],
@@ -57,7 +61,7 @@ describe("<MemoParentStripView>", () => {
     renderStrip();
 
     const link = screen.getByRole("link", { name: "memo.parent-memo: Roadmap" });
-    expect(link).toHaveAttribute("href", "/memos/parent#child");
+    expect(link).toHaveAttribute("href", "/p/000002#child");
     expect(link).toHaveTextContent("Roadmap");
     expect(link).toHaveAttribute("title", "Roadmap");
     expect(link.querySelector(".lucide-corner-up-left")).toHaveClass("mu-icon-sm");

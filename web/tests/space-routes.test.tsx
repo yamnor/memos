@@ -94,7 +94,7 @@ describe("Space route contract", () => {
     expect(getPlaceSwitchPath({ pathname: "/", search: "?creator=alice" }, "steven")).toBe("/");
     // Pages outside the collections start at the place's timeline and carry nothing over.
     expect(getPlaceSwitchPath({ pathname: "/setting", search: "?tab=x", hash: "#account" }, "steven")).toBe("/");
-    expect(getPlaceSwitchPath({ pathname: "/memos/123", search: "" })).toBe("/explore");
+    expect(getPlaceSwitchPath({ pathname: "/p/000123", search: "" })).toBe("/explore");
   });
   it("keeps personal Home and all-creator Explore distinct while changing views", () => {
     expect(getCreatorSwitchPath({ pathname: "/", search: "?filter=tagSearch%3Awork" })).toBe("/explore?filter=tagSearch%3Awork");
@@ -133,7 +133,7 @@ describe("Space route contract", () => {
     for (const path of ["/spaces/a/calendar/2026/09", "/spaces/a/attachments"]) {
       expect(resolveQuickFindSubmission(path, "roadmap", [], "text").destination).toBe("/spaces/a?filter=contentSearch%3Aroadmap");
     }
-    expect(getRouteActionPolicy("/memos/a").searchDestination).toBe("/explore");
+    expect(getRouteActionPolicy("/p/00000a").searchDestination).toBe("/explore");
     expect(resolveQuickFindSubmission("/spaces/a/calendar", "roadmap", [], "text", "?creator=alice").destination).toBe(
       "/spaces/a?filter=contentSearch%3Aroadmap&creator=alice",
     );
@@ -141,7 +141,7 @@ describe("Space route contract", () => {
   it("carries the full calendar origin through a permanent memo link", () => {
     const parentPage = "/spaces/a/calendar/2026/09/06?filter=tagSearch%3Awork";
     expect(
-      resolveMemoParentPage({ pathname: "/spaces/a/calendar/2026/09/06", search: "?filter=tagSearch%3Awork", memoName: "memos/x" }),
+      resolveMemoParentPage({ pathname: "/spaces/a/calendar/2026/09/06", search: "?filter=tagSearch%3Awork", shortCode: "00000x" }),
     ).toBe(parentPage);
     expect(resolveMemoDetailOrigin({ from: parentPage })).toBe(parentPage);
     expect(resolveMemoDetailOrigin(undefined)).toBe("/");

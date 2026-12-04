@@ -13,6 +13,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/usememos/memos/core/access"
+	"github.com/usememos/memos/internal/identifier"
 	apipb "github.com/usememos/memos/proto/gen/api"
 	storepb "github.com/usememos/memos/proto/gen/store"
 	"github.com/usememos/memos/store"
@@ -51,6 +52,7 @@ func (s *APIService) convertMemoFromStoreWithCreators(ctx context.Context, memo 
 	}
 	memoMessage := &apipb.Memo{
 		Name:       name,
+		ShortCode:  identifier.MemoCode(memo.ID),
 		State:      convertStateFromStore(memo.RowStatus),
 		Creator:    BuildUserName(creator.Username),
 		CreateTime: timestamppb.New(time.Unix(memo.CreatedTs, 0)),
@@ -83,6 +85,9 @@ func (s *APIService) convertMemoFromStoreWithCreators(ctx context.Context, memo 
 	if memo.ParentUID != nil {
 		parentName := buildMemoName(*memo.ParentUID)
 		memoMessage.Parent = &parentName
+		if memo.ParentID != nil {
+			memoMessage.ParentShortCode = identifier.MemoCode(*memo.ParentID)
+		}
 	}
 
 	// Reactions have no independent audience and are readable whenever this
@@ -328,12 +333,14 @@ func (s *APIService) batchConvertMemoRelations(ctx context.Context, memos []*sto
 
 		relation := &apipb.MemoRelation{
 			Memo: &apipb.MemoRelation_MemoRef{
-				Name:    fmt.Sprintf("%s%s", MemoNamePrefix, memoUID),
-				Snippet: memoIDToSnippet[r.MemoID],
+				Name:      fmt.Sprintf("%s%s", MemoNamePrefix, memoUID),
+				Snippet:   memoIDToSnippet[r.MemoID],
+				ShortCode: identifier.MemoCode(r.MemoID),
 			},
 			RelatedMemo: &apipb.MemoRelation_MemoRef{
-				Name:    fmt.Sprintf("%s%s", MemoNamePrefix, relatedUID),
-				Snippet: memoIDToSnippet[r.RelatedMemoID],
+				Name:      fmt.Sprintf("%s%s", MemoNamePrefix, relatedUID),
+				Snippet:   memoIDToSnippet[r.RelatedMemoID],
+				ShortCode: identifier.MemoCode(r.RelatedMemoID),
 			},
 			Type: apipb.MemoRelation_REFERENCE,
 		}

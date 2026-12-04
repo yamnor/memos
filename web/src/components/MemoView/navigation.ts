@@ -1,3 +1,4 @@
+import { memoPath } from "@/lib/memo-path";
 import { ROUTES } from "@/router/routes";
 
 export interface MemoNavigationState {
@@ -12,7 +13,7 @@ interface ResolveMemoParentPageOptions {
   explicitParentPage?: string;
   pathname: string;
   search: string;
-  memoName: string;
+  shortCode: string;
 }
 
 const normalizePathname = (pathname: string): string => {
@@ -29,7 +30,7 @@ export const isMemoResourcePath = (pathname: string): boolean => {
     return shareToken.length > 0 && !shareToken.includes("/");
   }
 
-  const directMemoPrefix = "/memos/";
+  const directMemoPrefix = "/p/";
   if (!normalizedPath.startsWith(directMemoPrefix)) return false;
   const memoID = normalizedPath.slice(directMemoPrefix.length);
   return memoID.length > 0 && !memoID.includes("/");
@@ -45,9 +46,9 @@ export const resolveMemoDetailOrigin = (state: unknown, options: ResolveMemoDeta
 };
 
 /** Whether the current route is the canonical detail page for this memo. */
-export const isMemoDetailPath = (pathname: string, memoName: string): boolean => {
+export const isMemoDetailPath = (pathname: string, code: string): boolean => {
   const normalizedPath = normalizePathname(pathname);
-  if (normalizedPath === `/${memoName}`.toLowerCase()) return true;
+  if (code && normalizedPath === memoPath(code)) return true;
   return normalizedPath.startsWith(`${ROUTES.SHARED_MEMO}/`) && isMemoResourcePath(normalizedPath);
 };
 
@@ -56,16 +57,16 @@ export const isMemoDetailPath = (pathname: string, memoName: string): boolean =>
  * shown away from its thread. On its own page the sidebar names the parent, and on the
  * parent's page the thread itself does.
  */
-export const showsParentStrip = (pathname: string, memo: { name: string; parent?: string }): boolean =>
-  Boolean(memo.parent) && !isMemoDetailPath(pathname, memo.name) && !isMemoDetailPath(pathname, memo.parent ?? "");
+export const showsParentStrip = (pathname: string, memo: { shortCode: string; parentShortCode: string; parent?: string }): boolean =>
+  Boolean(memo.parent) && !isMemoDetailPath(pathname, memo.shortCode) && !isMemoDetailPath(pathname, memo.parentShortCode);
 
 /**
  * Captures the list page that opened a memo so canonical detail routes can
  * return to the real collection lens instead of assuming Home.
  */
-export const resolveMemoParentPage = ({ explicitParentPage, pathname, search, memoName }: ResolveMemoParentPageOptions): string => {
+export const resolveMemoParentPage = ({ explicitParentPage, pathname, search, shortCode }: ResolveMemoParentPageOptions): string => {
   if (explicitParentPage !== undefined) return explicitParentPage || ROUTES.HOME;
-  if (isMemoDetailPath(pathname, memoName)) return ROUTES.HOME;
+  if (isMemoDetailPath(pathname, shortCode)) return ROUTES.HOME;
   return `${pathname}${search}`;
 };
 

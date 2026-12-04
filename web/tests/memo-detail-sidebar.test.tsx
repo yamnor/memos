@@ -37,13 +37,13 @@ vi.mock("@/utils/i18n", () => ({
   useTranslate: () => (key: string, values?: { source?: string }) => (values?.source ? `${key}:${values.source}` : key),
 }));
 
-const renderSidebar = (sidebar: React.ReactNode, route = "/memos/detail") =>
+const renderSidebar = (sidebar: React.ReactNode, route = "/p/000004") =>
   render(<MemoryRouter initialEntries={[route]}>{sidebar}</MemoryRouter>);
 
 const createIncomingReference = (memoName: string, sourceName = "memos/incoming", snippet = "Incoming backlink") =>
   create(MemoRelationSchema, {
     type: MemoRelation_Type.REFERENCE,
-    memo: create(MemoRelation_MemoRefSchema, { name: sourceName, snippet }),
+    memo: create(MemoRelation_MemoRefSchema, { name: sourceName, shortCode: "000005", snippet }),
     relatedMemo: create(MemoRelation_MemoRefSchema, { name: memoName }),
   });
 
@@ -60,21 +60,22 @@ describe("MemoDetailSidebar", () => {
     });
     const memo = create(MemoSchema, {
       name: "memos/detail",
+      shortCode: "000004",
       state: State.NORMAL,
       content: "# Secret plan\n\n## Step one",
       tags: ["secret"],
     });
-    const parentMemo = create(MemoSchema, { name: "memos/parent", content: "Secret parent", tags: ["secret"] });
+    const parentMemo = create(MemoSchema, { name: "memos/parent", shortCode: "000002", content: "Secret parent", tags: ["secret"] });
 
     const { rerender } = renderSidebar(<MemoDetailSidebar memo={memo} parentMemo={parentMemo} contentHidden />);
 
     expect(screen.queryByTestId("outline")).not.toBeInTheDocument();
     expect(screen.queryByText("memo.on-this-memo")).not.toBeInTheDocument();
     expect(screen.queryByText("Secret parent")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "memo.parent-memo" })).toHaveAttribute("href", "/memos/parent");
+    expect(screen.getByRole("link", { name: "memo.parent-memo" })).toHaveAttribute("href", "/p/000002");
 
     rerender(
-      <MemoryRouter initialEntries={["/memos/detail"]}>
+      <MemoryRouter initialEntries={["/p/000004"]}>
         <MemoDetailSidebar memo={memo} parentMemo={parentMemo} contentHidden={false} />
       </MemoryRouter>,
     );
@@ -91,6 +92,7 @@ describe("MemoDetailSidebar", () => {
   it("organizes source, in-page navigation, connections, and frequent actions without repeating metadata", async () => {
     const memo = create(MemoSchema, {
       name: "memos/detail",
+      shortCode: "000004",
       creator: "users/alice",
       state: State.NORMAL,
       visibility: Visibility.PUBLIC,
@@ -114,7 +116,7 @@ describe("MemoDetailSidebar", () => {
         createIncomingReference("memos/detail"),
       ],
     });
-    const parentMemo = create(MemoSchema, { name: "memos/parent", content: "Parent context" });
+    const parentMemo = create(MemoSchema, { name: "memos/parent", shortCode: "000002", content: "Parent context" });
     const onEdit = vi.fn();
     const onCommentsOpen = vi.fn();
     const onCommentCreate = vi.fn();
@@ -138,8 +140,8 @@ describe("MemoDetailSidebar", () => {
     expect(screen.getByRole("link", { name: /memo.comment.self/ })).toHaveTextContent("3");
     expect(screen.getByRole("link", { name: /memo.comment.self/ })).toHaveAttribute("href", "#memo-comments");
     expect(screen.getByText("memo.connections")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "memo.parent-memo: Parent context" })).toHaveAttribute("href", "/memos/parent");
-    expect(screen.getByRole("link", { name: "common.referenced-by: Incoming backlink" })).toHaveAttribute("href", "/memos/incoming");
+    expect(screen.getByRole("link", { name: "memo.parent-memo: Parent context" })).toHaveAttribute("href", "/p/000002");
+    expect(screen.getByRole("link", { name: "common.referenced-by: Incoming backlink" })).toHaveAttribute("href", "/p/000005");
     expect(screen.queryByText("Outgoing reference")).not.toBeInTheDocument();
     expect(screen.getByText("common.actions")).toBeInTheDocument();
 
@@ -161,7 +163,7 @@ describe("MemoDetailSidebar", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "common.share" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "memo.copy-link" }));
-    expect(copyToClipboard).toHaveBeenCalledWith("https://memos.example/memos/detail");
+    expect(copyToClipboard).toHaveBeenCalledWith("https://memos.example/p/000004");
 
     fireEvent.click(screen.getByRole("button", { name: "common.share" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "memo.share.open-image" }));
@@ -252,7 +254,7 @@ describe("MemoDetailSidebar", () => {
       parent: "memos/parent",
       relations: [createIncomingReference("memos/shared", "memos/private", "Private backlink")],
     });
-    const parentMemo = create(MemoSchema, { name: "memos/parent", content: "Private parent" });
+    const parentMemo = create(MemoSchema, { name: "memos/parent", shortCode: "000002", content: "Private parent" });
 
     renderSidebar(
       <MemoDetailSidebar

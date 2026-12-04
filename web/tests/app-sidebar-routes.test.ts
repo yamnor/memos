@@ -21,8 +21,8 @@ describe("sidebar route content", () => {
     ["/Inbox/", "inbox"],
     ["/setting", "settings"],
     ["/Setting/", "settings"],
-    ["/memos/abc", "memo"],
-    ["/Memos/ABC/", "memo"],
+    ["/p/000abc", "memo"],
+    ["/P/000ABC/", "memo"],
     ["/memos/shares/token", "memo"],
     ["/Memos/Shares/token/", "memo"],
     ["/about", "common"],
@@ -66,7 +66,7 @@ describe("sidebar route content", () => {
     });
   });
 
-  it.each(["/inbox", "/setting", "/views", "/about", "/memos/abc", "/memos/shares/token", "/403", "/404", "/unknown"])(
+  it.each(["/inbox", "/setting", "/views", "/about", "/p/000abc", "/memos/shares/token", "/403", "/404", "/unknown"])(
     "sends search to All on %s",
     (path) => {
       expect(getRouteActionPolicy(path)).toEqual({

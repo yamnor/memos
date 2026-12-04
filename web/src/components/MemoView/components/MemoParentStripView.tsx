@@ -9,6 +9,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { useMemoLookup } from "@/hooks/useMemoQueries";
 import { useNearViewport } from "@/hooks/useNearViewport";
+import { memoPath } from "@/lib/memo-path";
 import { extractMemoIdFromName } from "@/lib/resource-names";
 import { isMemoBlurred } from "@/lib/tag";
 import { cn } from "@/lib/utils";
@@ -51,7 +52,7 @@ const MemoParentStripView: React.FC = () => {
       : parentLine(parent.property?.title, parent.snippet || parent.content) || label;
     row = (
       <Link
-        to={`/${parent.name}#${extractMemoIdFromName(memo.name)}`}
+        to={`${memoPath(parent.shortCode)}#${extractMemoIdFromName(memo.name)}`}
         state={createMemoNavigationState(parentPage)}
         viewTransition
         title={text}

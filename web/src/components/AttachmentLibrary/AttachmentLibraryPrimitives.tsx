@@ -3,6 +3,8 @@ import { ExternalLinkIcon } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { createMemoNavigationState } from "@/components/MemoView/navigation";
 import UserAvatar from "@/components/UserAvatar";
+import { useMemoLookup } from "@/hooks/useMemoQueries";
+import { memoPath } from "@/lib/memo-path";
 import { extractUsernameFromName } from "@/lib/resource-names";
 import { cn } from "@/lib/utils";
 import { getCreatorHomePath } from "@/router/routes";
@@ -78,13 +80,14 @@ export const AttachmentSourceChip = ({
   const location = useLocation();
   const t = useTranslate();
 
-  if (!memoName) {
+  const { data: memo } = useMemoLookup(memoName ?? "", { enabled: !!memoName });
+  if (!memo) {
     return <Badge tone="warning">{t(unlinkedLabelKey)}</Badge>;
   }
 
   return (
     <Link
-      to={`/${memoName}`}
+      to={memoPath(memo.shortCode)}
       state={createMemoNavigationState(`${location.pathname}${location.search}`)}
       className="inline-flex max-w-full items-center truncate rounded-full border border-mu-line/60 bg-mu-well/30 px-1.5 py-0.5 mu-caption text-mu-text-secondary hover:bg-mu-hover"
     >

@@ -102,7 +102,7 @@ export const routeConfig: RouteObject[] = [
                 children: [{ path: Routes.ABOUT, element: <About /> }],
               },
               { path: Routes.EXPLORE, element: <ExploreRoute /> },
-              { path: "memos/:uid", element: <MemoDetail /> },
+              { path: "p/:code", element: <MemoDetail /> },
               { path: "memos/shares/:token", element: <MemoDetail /> },
               // Like Timeline, the calendar is public: guests see the memos readable to them.
               { path: CALENDAR_ROUTE_PATTERN, element: <Calendar /> },

@@ -47,7 +47,7 @@ vi.mock("@/i18n", () => ({
 
 vi.mock("@/components/MemoView/MemoViewContext", () => ({
   useMemoViewContext: () => ({
-    memo: { name: "memos/123", visibility: 1, pinned: false, space: "spaces/product" },
+    memo: { name: "memos/123", shortCode: "000123", visibility: 1, pinned: false, space: "spaces/product" },
     creator: state.creator,
     currentUser: state.currentUser,
     parentPage: "/explore?filter=tagSearch%3Awork",
@@ -135,18 +135,18 @@ describe("MemoHeader navigation", () => {
     );
 
     const timestamp = screen.getByRole("link", { name: "time" });
-    expect(timestamp).toHaveAttribute("href", "/memos/123");
+    expect(timestamp).toHaveAttribute("href", "/p/000123");
     if (showCreator) expect(screen.getByRole("link", { name: /Alice/ })).toHaveAttribute("href", "/?creator=alice");
     timestamp.focus();
     expect(timestamp).toHaveFocus();
 
     fireEvent.click(timestamp);
-    expect(screen.getByTestId("location")).toHaveTextContent('/memos/123|{"from":"/explore?filter=tagSearch%3Awork"}');
+    expect(screen.getByTestId("location")).toHaveTextContent('/p/000123|{"from":"/explore?filter=tagSearch%3Awork"}');
   });
 
   it("shows the time as plain text on the memo's own page", () => {
     render(
-      <MemoryRouter initialEntries={["/memos/123"]}>
+      <MemoryRouter initialEntries={["/p/000123"]}>
         <MemoHeader />
       </MemoryRouter>,
     );

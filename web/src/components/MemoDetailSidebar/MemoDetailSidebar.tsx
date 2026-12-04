@@ -29,6 +29,7 @@ import { useInstance } from "@/contexts/InstanceContext";
 import { useOverflowTitle } from "@/hooks";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { MEMO_COMMENTS_ANCHOR_ID } from "@/lib/memo-comments";
+import { memoPath } from "@/lib/memo-path";
 import { isMemoBlurred } from "@/lib/tag";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -79,7 +80,7 @@ const BacklinkRow = ({
     <Link
       aria-label={`${referencedByLabel}: ${snippet}`}
       className={cn(SIDEBAR_ROW_CLASSES, sidebarRowStateClasses("idle"))}
-      to={`/${relatedMemo.name}`}
+      to={memoPath(relatedMemo.shortCode)}
       state={parentPage ? createMemoNavigationState(parentPage) : undefined}
       title={title}
       viewTransition
@@ -154,7 +155,7 @@ const MemoDetailSidebar = ({
 
   const handleCopyLink = () => {
     const host = (profile.instanceUrl || window.location.origin).replace(/\/+$/, "");
-    const path = forceReadonly ? `${location.pathname}${location.search}` : `/${memo.name}`;
+    const path = forceReadonly ? `${location.pathname}${location.search}` : memoPath(memo.shortCode);
     copy(`${host}${path.startsWith("/") ? path : `/${path}`}`);
     toast.add({ title: t("message.succeed-copy-link"), type: "success" });
   };
@@ -189,7 +190,7 @@ const MemoDetailSidebar = ({
             <Link
               aria-label={parentSnippet ? `${t("memo.parent-memo")}: ${parentSnippet}` : t("memo.parent-memo")}
               className={cn(SIDEBAR_ROW_CLASSES, sidebarRowStateClasses("idle"))}
-              to={`/${parentMemo.name}`}
+              to={memoPath(parentMemo.shortCode)}
               state={parentPage ? createMemoNavigationState(parentPage) : undefined}
               title={parentSnippet || undefined}
               viewTransition

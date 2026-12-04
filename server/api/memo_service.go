@@ -14,6 +14,7 @@ import (
 
 	"github.com/usememos/memos/core/access"
 	"github.com/usememos/memos/core/memopayload"
+	"github.com/usememos/memos/internal/identifier"
 	"github.com/usememos/memos/internal/ratelimit"
 	apipb "github.com/usememos/memos/proto/gen/api"
 	storepb "github.com/usememos/memos/proto/gen/store"
@@ -76,6 +77,7 @@ func (s *APIService) CreateMemo(ctx context.Context, request *apipb.CreateMemoRe
 	memo := prepared.memo
 	if parentMemo != nil {
 		memo.ParentUID = &parentMemo.UID
+		memo.ParentID = &parentMemo.ID
 	}
 
 	attachments, err := s.Store.ListAttachments(ctx, &store.FindAttachment{
@@ -269,13 +271,24 @@ func (s *APIService) ListMemos(ctx context.Context, request *apipb.ListMemosRequ
 }
 
 func (s *APIService) GetMemo(ctx context.Context, request *apipb.GetMemoRequest) (*apipb.Memo, error) {
-	memoUID, err := ExtractMemoUIDFromName(request.Name)
-	if err != nil {
-		return nil, status.Errorf(codes.InvalidArgument, "invalid memo name: %v", err)
+	find := &store.FindMemo{}
+	if request.ShortCode != "" {
+		if request.Name != "" {
+			return nil, status.Error(codes.InvalidArgument, "specify either name or short_code")
+		}
+		id, valid := identifier.ParseMemoCode(request.ShortCode)
+		if !valid {
+			return nil, status.Error(codes.NotFound, "memo not found")
+		}
+		find.ID = &id
+	} else {
+		uid, err := ExtractMemoUIDFromName(request.Name)
+		if err != nil {
+			return nil, status.Errorf(codes.InvalidArgument, "invalid memo name: %v", err)
+		}
+		find.UID = &uid
 	}
-	memo, err := s.Store.GetMemo(ctx, &store.FindMemo{
-		UID: &memoUID,
-	})
+	memo, err := s.Store.GetMemo(ctx, find)
 	if err != nil {
 		return nil, err
 	}

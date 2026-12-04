@@ -5,6 +5,7 @@ import { Link, useLocation } from "react-router-dom";
 import RelativeTime from "@/components/RelativeTime";
 import { useNewMemo } from "@/contexts/NewMemoContext";
 import i18n from "@/i18n";
+import { memoPath } from "@/lib/memo-path";
 import { cn } from "@/lib/utils";
 import { getCreatorHomePath } from "@/router/routes";
 import { Visibility } from "@/types/proto/api/memo_service_pb";
@@ -80,9 +81,9 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
           <TimeDisplay
             displayTime={displayTime}
             timeTooltip={timeTooltip}
-            memoName={memo.name}
+            shortCode={memo.shortCode}
             parentPage={parentPage}
-            isCurrentPage={isMemoDetailPath(location.pathname, memo.name)}
+            isCurrentPage={isMemoDetailPath(location.pathname, memo.shortCode)}
           />
           {spaceMetadata}
         </div>
@@ -173,21 +174,21 @@ const TimeTooltip = ({ children, content }: { children: React.ReactElement; cont
 interface TimeDisplayProps {
   displayTime: React.ReactNode;
   timeTooltip: TimeTooltipContent;
-  memoName: string;
+  shortCode: string;
   parentPage: string;
   /** On the memo's own page the permalink would lead nowhere, so the time is plain text. */
   isCurrentPage: boolean;
 }
 
 /** The timestamp is the memo's permalink: a real link, so it previews its URL and opens in a new tab. */
-const TimeDisplay: React.FC<TimeDisplayProps> = ({ displayTime, timeTooltip, memoName, parentPage, isCurrentPage }) => (
+const TimeDisplay: React.FC<TimeDisplayProps> = ({ displayTime, timeTooltip, shortCode, parentPage, isCurrentPage }) => (
   <TimeTooltip content={timeTooltip}>
     {isCurrentPage ? (
       <span className="shrink-0 whitespace-nowrap mu-caption text-mu-text-secondary select-none">{displayTime}</span>
     ) : (
       <Link
         className={cn(MEMO_TIME_CONTROL_CLASSES, "underline-offset-2 hover:underline")}
-        to={`/${memoName}`}
+        to={memoPath(shortCode)}
         state={createMemoNavigationState(parentPage)}
         viewTransition
       >

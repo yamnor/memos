@@ -74,6 +74,7 @@ export const useLinkMemo = ({ isOpen, currentMemoName, existingRelations, onAddR
       type: MemoRelation_Type.REFERENCE,
       relatedMemo: create(MemoRelation_MemoRefSchema, {
         name: memo.name,
+        shortCode: memo.shortCode,
         snippet: memo.snippet,
       }),
     });

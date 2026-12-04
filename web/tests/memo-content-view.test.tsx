@@ -166,7 +166,7 @@ describe("tags and mentions", () => {
   });
 
   it("opens the collection filtered by the tag from a memo detail page", () => {
-    renderMemo("Plan #work today", { parentPage: "/?creator=alice" }, "/memos/1");
+    renderMemo("Plan #work today", { parentPage: "/?creator=alice" }, "/p/000001");
     fireEvent.click(screen.getByText("#work"));
     expect(state.navigateTo).toHaveBeenCalledWith("/?creator=alice&filter=tagSearch%3Awork");
   });

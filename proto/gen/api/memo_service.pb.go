@@ -187,9 +187,13 @@ type Memo struct {
 	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	// Output only. The number of comments directly on this memo that the caller
 	// can read.
-	CommentCount  int32 `protobuf:"varint,18,opt,name=comment_count,json=commentCount,proto3" json:"comment_count,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	CommentCount int32 `protobuf:"varint,18,opt,name=comment_count,json=commentCount,proto3" json:"comment_count,omitempty"`
+	// Stable code used by the browser permalink.
+	ShortCode string `protobuf:"bytes,19,opt,name=short_code,json=shortCode,proto3" json:"short_code,omitempty"`
+	// Permalink code of a comment's parent, when present.
+	ParentShortCode string `protobuf:"bytes,20,opt,name=parent_short_code,json=parentShortCode,proto3" json:"parent_short_code,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Memo) Reset() {
@@ -346,6 +350,20 @@ func (x *Memo) GetCommentCount() int32 {
 		return x.CommentCount
 	}
 	return 0
+}
+
+func (x *Memo) GetShortCode() string {
+	if x != nil {
+		return x.ShortCode
+	}
+	return ""
+}
+
+func (x *Memo) GetParentShortCode() string {
+	if x != nil {
+		return x.ParentShortCode
+	}
+	return ""
 }
 
 // Request message for MemoService.ListMemos.
@@ -534,7 +552,9 @@ func (x *ListMemosResponse) GetNextPageToken() string {
 // Request message for MemoService.GetMemo.
 type GetMemoRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The resource name of the memo.
+	// Alternative to name. Six-character browser permalink code.
+	ShortCode string `protobuf:"bytes,2,opt,name=short_code,json=shortCode,proto3" json:"short_code,omitempty"`
+	// The resource name of the memo when looking up by UID.
 	// Format: memos/{memo}
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -569,6 +589,13 @@ func (x *GetMemoRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use GetMemoRequest.ProtoReflect.Descriptor instead.
 func (*GetMemoRequest) Descriptor() ([]byte, []int) {
 	return file_api_memo_service_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *GetMemoRequest) GetShortCode() string {
+	if x != nil {
+		return x.ShortCode
+	}
+	return ""
 }
 
 func (x *GetMemoRequest) GetName() string {
@@ -2154,6 +2181,7 @@ type MemoRelation_MemoRef struct {
 	// Output only. A plain-text snippet of the memo content. Empty in
 	// ListMemos responses.
 	Snippet       string `protobuf:"bytes,2,opt,name=snippet,proto3" json:"snippet,omitempty"`
+	ShortCode     string `protobuf:"bytes,3,opt,name=short_code,json=shortCode,proto3" json:"short_code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2202,11 +2230,18 @@ func (x *MemoRelation_MemoRef) GetSnippet() string {
 	return ""
 }
 
+func (x *MemoRelation_MemoRef) GetShortCode() string {
+	if x != nil {
+		return x.ShortCode
+	}
+	return ""
+}
+
 var File_api_memo_service_proto protoreflect.FileDescriptor
 
 const file_api_memo_service_proto_rawDesc = "" +
 	"\n" +
-	"\x16api/memo_service.proto\x12\tmemos.api\x1a\x1capi/attachment_service.proto\x1a\x10api/common.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9b\t\n" +
+	"\x16api/memo_service.proto\x12\tmemos.api\x1a\x1capi/attachment_service.proto\x1a\x10api/common.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf0\t\n" +
 	"\x04Memo\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x120\n" +
 	"\acreator\x18\x02 \x01(\tB\x16\xe0A\x03\xfaA\x10\n" +
@@ -2233,7 +2268,10 @@ const file_api_memo_service_proto_rawDesc = "" +
 	"createTime\x12@\n" +
 	"\vupdate_time\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\n" +
 	"updateTime\x12(\n" +
-	"\rcomment_count\x18\x12 \x01(\x05B\x03\xe0A\x03R\fcommentCount\x1a\xd6\x01\n" +
+	"\rcomment_count\x18\x12 \x01(\x05B\x03\xe0A\x03R\fcommentCount\x12\"\n" +
+	"\n" +
+	"short_code\x18\x13 \x01(\tB\x03\xe0A\x03R\tshortCode\x12/\n" +
+	"\x11parent_short_code\x18\x14 \x01(\tB\x03\xe0A\x03R\x0fparentShortCode\x1a\xd6\x01\n" +
 	"\bProperty\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12\x19\n" +
 	"\bhas_link\x18\x02 \x01(\bR\ahasLink\x12\x19\n" +
@@ -2255,9 +2293,11 @@ const file_api_memo_service_proto_rawDesc = "" +
 	"\x05state\x18\x06 \x01(\x0e2\x10.memos.api.StateB\x03\xe0A\x01R\x05state\"b\n" +
 	"\x11ListMemosResponse\x12%\n" +
 	"\x05memos\x18\x01 \x03(\v2\x0f.memos.api.MemoR\x05memos\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"<\n" +
-	"\x0eGetMemoRequest\x12*\n" +
-	"\x04name\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"X\n" +
+	"\x0eGetMemoRequest\x12\x1d\n" +
+	"\n" +
+	"short_code\x18\x02 \x01(\tR\tshortCode\x12'\n" +
+	"\x04name\x18\x01 \x01(\tB\x13\xfaA\x10\n" +
 	"\x0ememos.api/MemoR\x04name\"[\n" +
 	"\x11CreateMemoRequest\x12(\n" +
 	"\x04memo\x18\x01 \x01(\v2\x0f.memos.api.MemoB\x03\xe0A\x02R\x04memo\x12\x1c\n" +
@@ -2286,15 +2326,17 @@ const file_api_memo_service_proto_rawDesc = "" +
 	"\x19SetMemoAttachmentsRequest\x12*\n" +
 	"\x04name\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
 	"\x0ememos.api/MemoR\x04name\x12<\n" +
-	"\vattachments\x18\x02 \x03(\v2\x15.memos.api.AttachmentB\x03\xe0A\x02R\vattachments\"\xda\x02\n" +
+	"\vattachments\x18\x02 \x03(\v2\x15.memos.api.AttachmentB\x03\xe0A\x02R\vattachments\"\xfe\x02\n" +
 	"\fMemoRelation\x128\n" +
 	"\x04memo\x18\x01 \x01(\v2\x1f.memos.api.MemoRelation.MemoRefB\x03\xe0A\x02R\x04memo\x12G\n" +
 	"\frelated_memo\x18\x02 \x01(\v2\x1f.memos.api.MemoRelation.MemoRefB\x03\xe0A\x02R\vrelatedMemo\x125\n" +
-	"\x04type\x18\x03 \x01(\x0e2\x1c.memos.api.MemoRelation.TypeB\x03\xe0A\x02R\x04type\x1aT\n" +
+	"\x04type\x18\x03 \x01(\x0e2\x1c.memos.api.MemoRelation.TypeB\x03\xe0A\x02R\x04type\x1ax\n" +
 	"\aMemoRef\x12*\n" +
 	"\x04name\x18\x01 \x01(\tB\x16\xe0A\x02\xfaA\x10\n" +
 	"\x0ememos.api/MemoR\x04name\x12\x1d\n" +
-	"\asnippet\x18\x02 \x01(\tB\x03\xe0A\x03R\asnippet\":\n" +
+	"\asnippet\x18\x02 \x01(\tB\x03\xe0A\x03R\asnippet\x12\"\n" +
+	"\n" +
+	"short_code\x18\x03 \x01(\tB\x03\xe0A\x03R\tshortCode\":\n" +
 	"\x04Type\x12\x14\n" +
 	"\x10TYPE_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tREFERENCE\x10\x01\"\x04\b\x02\x10\x02*\aCOMMENT\"\x90\x01\n" +
@@ -2379,11 +2421,11 @@ const file_api_memo_service_proto_rawDesc = "" +
 	"\tPROTECTED\x10\x02\x12\n" +
 	"\n" +
 	"\x06PUBLIC\x10\x03\x12\t\n" +
-	"\x05SPACE\x10\x042\xe6\x11\n" +
+	"\x05SPACE\x10\x042\x81\x12\n" +
 	"\vMemoService\x12]\n" +
 	"\tListMemos\x12\x1b.memos.api.ListMemosRequest\x1a\x1c.memos.api.ListMemosResponse\"\x15\xdaA\x00\x82\xd3\xe4\x93\x02\f\x12\n" +
-	"/api/memos\x12Y\n" +
-	"\aGetMemo\x12\x19.memos.api.GetMemoRequest\x1a\x0f.memos.api.Memo\"\"\xdaA\x04name\x82\xd3\xe4\x93\x02\x15\x12\x13/api/{name=memos/*}\x12\\\n" +
+	"/api/memos\x12t\n" +
+	"\aGetMemo\x12\x19.memos.api.GetMemoRequest\x1a\x0f.memos.api.Memo\"=\xdaA\x04name\x82\xd3\xe4\x93\x020Z\x19\x12\x17/api/posts/{short_code}\x12\x13/api/{name=memos/*}\x12\\\n" +
 	"\n" +
 	"CreateMemo\x12\x1c.memos.api.CreateMemoRequest\x1a\x0f.memos.api.Memo\"\x1f\xdaA\x04memo\x82\xd3\xe4\x93\x02\x12:\x04memo\"\n" +
 	"/api/memos\x12v\n" +

@@ -10,6 +10,8 @@ import { UserSchema } from "@/types/proto/api/user_service_pb";
 
 vi.mock("@/utils/i18n", () => ({ useTranslate: () => (key: string) => key }));
 
+vi.mock("@/hooks/useMemoQueries", () => ({ useMemoLookup: () => ({ data: { shortCode: "000003" } }) }));
+
 const LocationStateProbe = () => {
   const location = useLocation();
   return <output data-testid="location-state">{JSON.stringify(location.state)}</output>;
@@ -63,7 +65,7 @@ describe("<AttachmentMediaGrid>", () => {
     );
 
     const memoLink = screen.getByRole("link", { name: "attachment-library.labels.memo" });
-    expect(memoLink).toHaveAttribute("href", "/memos/source-memo");
+    expect(memoLink).toHaveAttribute("href", "/p/000003");
     expect(screen.getByRole("link", { name: "Steven" })).toHaveAttribute("href", "/?creator=steven");
 
     const fileLink = screen.getByRole("link", { name: "attachment-library.actions.open" });

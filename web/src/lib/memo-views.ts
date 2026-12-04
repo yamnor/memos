@@ -47,13 +47,13 @@ export const resolveMemoScope = (pathname: string, options: ResolveMemoScopeOpti
   if (comparablePath === ROUTES.ARCHIVED) return "archived";
   if (comparablePath === ROUTES.HOME) return "home";
 
-  if (comparablePath.startsWith("/memos/") && options.detailFrom) {
+  if ((comparablePath.startsWith("/p/") || comparablePath.startsWith("/memos/shares/")) && options.detailFrom) {
     return resolveMemoScope(options.detailFrom, {
       fallback: options.fallback,
     });
   }
 
-  if (comparablePath.startsWith("/memos/") && options.memoArchived) {
+  if ((comparablePath.startsWith("/p/") || comparablePath.startsWith("/memos/shares/")) && options.memoArchived) {
     return "archived";
   }
 

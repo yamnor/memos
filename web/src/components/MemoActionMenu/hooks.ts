@@ -7,6 +7,7 @@ import { memoKeys, useDeleteMemo, useUpdateMemo } from "@/hooks/useMemoQueries";
 import useNavigateTo from "@/hooks/useNavigateTo";
 import { userKeys } from "@/hooks/useUserQueries";
 import { handleError } from "@/lib/error";
+import { memoPath } from "@/lib/memo-path";
 import { extractMemoIdFromName } from "@/lib/resource-names";
 import { showErrorToast, toast } from "@/lib/toast";
 import { ROUTES } from "@/router/routes";
@@ -31,7 +32,7 @@ export const useMemoActionHandlers = ({ memo, parentPage, onEdit, setDeleteDialo
   const { profile } = useInstance();
   const { mutateAsync: updateMemo } = useUpdateMemo(memo.name);
   const { mutateAsync: deleteMemo } = useDeleteMemo();
-  const isInMemoDetailPage = isMemoDetailPath(location.pathname, memo.name);
+  const isInMemoDetailPage = isMemoDetailPath(location.pathname, memo.shortCode);
 
   const memoUpdatedCallback = useCallback(() => {
     // Invalidate user stats to trigger refetch
@@ -115,10 +116,10 @@ export const useMemoActionHandlers = ({ memo, parentPage, onEdit, setDeleteDialo
       host = window.location.origin;
     }
     // A comment's link lands on the comment inside its parent memo, as the comment previews do.
-    const path = memo.parent ? `${memo.parent}#${extractMemoIdFromName(memo.name)}` : memo.name;
-    copy(`${host}/${path}`);
+    const path = memo.parent ? `${memoPath(memo.parentShortCode)}#${extractMemoIdFromName(memo.name)}` : memoPath(memo.shortCode);
+    copy(`${host.replace(/\/$/, "")}${path}`);
     toast.add({ title: t("message.succeed-copy-link"), type: "success" });
-  }, [memo.name, memo.parent, t, profile.instanceUrl]);
+  }, [memo.name, memo.parent, memo.parentShortCode, memo.shortCode, t, profile.instanceUrl]);
 
   const handleCopyContent = useCallback(() => {
     copy(memo.content);

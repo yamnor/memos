@@ -49,7 +49,7 @@ const Home = () => {
   });
 
   return (
-    <div className="w-full min-h-full bg-mu-canvas text-mu-text">
+    <div data-memo-timeline className="w-full min-h-full bg-mu-canvas text-mu-text">
       <WelcomeGuideDialog open={welcomeGuide.open} onOpenChange={welcomeGuide.onOpenChange} />
       <NewMemoProvider>
         <PagedMemoList

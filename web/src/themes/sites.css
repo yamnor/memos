@@ -72,3 +72,11 @@ html[data-memo-site] {
   outline: 2px solid var(--mu-focus);
   outline-offset: 1px;
 }
+
+[data-memo-site="yamlab.jp"] [data-memo-timeline] .memo-content-root.mbe-readonly img.mbe-image {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(300px, 35svh);
+  object-fit: contain;
+}
